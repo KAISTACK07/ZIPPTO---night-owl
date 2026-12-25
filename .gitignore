@@ -1,0 +1,53 @@
+.env
+.streamlit/secrets.toml
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.db
+*.sqlite*
+data/raw/*.csv
+data/raw/*.json
+data/*.csv
+data/*.json
+data/README.md
+data/questions.md
+data/processed/*
+outputs/customer_level_*
+outputs/cleaned_orders.*
+outputs/cleaning_audit.json
+outputs/*.tmp
+orders.csv
+customers.csv
+stores.csv
+riders.csv
+experiment_assignment.csv
+cost_sheet.json
+cost_rider_by_hour.csv
+
+# Generated analytical outputs
+outputs/
+
+# Environment variables
+.env.*
+!.env.example
+
+# Development tools
+.vscode/
+.idea/
+.ipynb_checkpoints/
+
+# Testing and coverage
+.coverage
+htmlcov/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Internal development handoff
+docs/handoff.md
