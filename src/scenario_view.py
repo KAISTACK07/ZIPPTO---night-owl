@@ -164,3 +164,4 @@ def render_simulator(frame, chart, money, colors):
                          "Scenario": _fmt(new, money, decimals, currency), "Change": _fmt(delta, money, decimals, currency)})
         st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
         st.caption("Projected orders may be fractional expected counts. Delivery fee and packaging per order, gross margin rate, discount and refund proportions, and operating-period duration are held constant.")
+    return city, changes, observed["contribution_margin"], scenario["contribution_margin"]

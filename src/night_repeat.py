@@ -13,10 +13,14 @@ FEATURES = ["night_orders", "night_recency_days", "day_orders", "night_aov"]
 WINDOW = pd.Timedelta(days=14)
 
 
+def settled_history(orders, cutoff):
+    history = orders.loc[orders.created_at_ist.between(cutoff-WINDOW, cutoff, inclusive="left")]
+    return history.loc[history.created_at_ist + pd.to_timedelta(history.delivered_minutes, unit="m") < cutoff]
+
+
 def snapshot(orders, cutoff):
     """Restrict eligibility to prior night buyers. Use only settled history."""
-    history = orders.loc[orders.created_at_ist.between(cutoff-WINDOW, cutoff, inclusive="left")]
-    history = history.loc[history.created_at_ist + pd.to_timedelta(history.delivered_minutes, unit="m") < cutoff]
+    history = settled_history(orders, cutoff)
     night = history.loc[history.is_night]
     x = night.groupby("customer_id").agg(
         night_orders=("order_id", "nunique"), last=("created_at_ist", "max"),
@@ -40,7 +44,32 @@ def explain(model, train, test):
                          "coefficient_per_sd": weights}).sort_values("mean_abs_shap_log_odds", ascending=False)
 
 
-def evaluate(orders):
+def group_audit(orders, cutoff, x, y, probabilities):
+    """Describe held-out errors. City is derived solely from settled prior night orders."""
+    history = settled_history(orders, cutoff)
+    last = (history.loc[history.is_night].sort_values(["created_at_ist", "order_id"])
+            .drop_duplicates("customer_id", keep="last").set_index("customer_id"))
+    cities = last.city.reindex(x.index)
+    if not cities.isin(["Bengaluru", "Gurugram", "Hyderabad", "Mumbai"]).all():
+        raise ValueError("Review city labels before publishing group metrics")
+    activity = pd.cut(x.night_orders, [0, 1, 2, np.inf], labels=["1 order", "2 orders", "3+ orders"])
+    rows = []
+    for dimension, labels in [("City", cities), ("Night activity", activity)]:
+        for label, positions in labels.groupby(labels, observed=True).indices.items():
+            if len(positions) < 100:
+                continue
+            actual = y.iloc[positions].to_numpy()
+            predicted = probabilities[positions]
+            errors = predicted - actual
+            rows.append(dict(dimension=dimension, group=label, eligible=len(actual),
+                             observed=actual.mean(), predicted=predicted.mean(),
+                             gap=errors.mean(), gap_se=errors.std(ddof=1)/np.sqrt(len(actual)),
+                             brier=brier_score_loss(actual, predicted),
+                             roc_auc=roc_auc_score(actual, predicted) if np.unique(actual).size == 2 else np.nan))
+    return pd.DataFrame(rows)
+
+
+def evaluate(orders, *, include_audit=False):
     launch = pd.Timestamp(LAUNCH_AT)
     if orders.created_at_ist.max().normalize() + pd.Timedelta(days=1) < launch + 4*WINDOW:
         raise ValueError("Incomplete final outcome window")
@@ -71,19 +100,27 @@ def evaluate(orders):
     calibration = pd.DataFrame({"band":bins, "predicted":scores["full"], "actual":y.to_numpy()})
     calibration = calibration.groupby("band", observed=True).agg(customers=("actual","size"),
         predicted=("predicted","mean"), observed=("actual","mean")).reset_index()
-    return pd.DataFrame(rows), importance, calibration, ci
+    result = pd.DataFrame(rows), importance, calibration, ci
+    if include_audit:
+        groups = group_audit(orders, cutoffs[-1], x, y, scores["full"])
+        shift = (x.mean() - train.mean()) / train.std(ddof=0).replace(0, np.nan)
+        drift = pd.DataFrame({"feature": FEATURES, "training_mean": train.mean(),
+                              "test_mean": x.mean(), "shift_sd": shift}).reset_index(drop=True)
+        return *result, groups, drift
+    return result
 
 
 def main():
     path = ROOT / "outputs"
     data = pd.read_csv(path/"cleaned_orders.csv", usecols=["customer_id","created_at_ist","order_id",
-                                                          "is_night","gmv","delivered_minutes"])
+                                                          "is_night","gmv","delivered_minutes","city"])
     data["created_at_ist"] = pd.to_datetime(data.created_at_ist, utc=True).dt.tz_convert("Asia/Kolkata")
-    metrics, importance, calibration, ci = evaluate(data)
+    metrics, importance, calibration, ci, groups, drift = evaluate(data, include_audit=True)
     print(metrics.to_string(index=False), importance, calibration, ci, sep="\n")
     dest = ROOT / "reports" / "night_repeat"
     dest.mkdir(exist_ok=True)
-    for name, frame in [("metrics",metrics), ("linear_shap",importance), ("calibration",calibration)]:
+    for name, frame in [("metrics",metrics), ("linear_shap",importance), ("calibration",calibration),
+                        ("group_audit",groups), ("feature_shift",drift)]:
         frame.to_csv(dest / f"{name}.csv", index=False)
     pd.DataFrame([dict(lower=ci[0], upper=ci[1])]).to_csv(dest/"brier_difference_ci.csv",index=False)
 

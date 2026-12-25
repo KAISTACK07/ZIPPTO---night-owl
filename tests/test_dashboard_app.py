@@ -8,6 +8,30 @@ pytest.importorskip("plotly")
 from streamlit.testing.v1 import AppTest
 
 
+def test_assistant_and_responsible_ai_interactions(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=60).run()
+
+    def click(label):
+        next(button for button in app.button if button.label == label).click().run()
+        assert not app.exception and not app.error
+
+    click("Can we trust the model?")
+    assert "0.4949" in app.session_state["owl_history"][0][2][0][1]
+    app.radio[0].set_value("Night activity").run()
+    assert any("3.40 percentage points" in item.value for item in app.markdown)
+    next(w for w in app.selectbox if w.label == "Explain a feature").select("night_recency_days").run()
+    assert any("-0.0213" in item.value for item in app.markdown)
+    click("Explain my current scenario")
+    original = app.session_state["owl_history"][0][2][0][1]
+    next(w for w in app.slider if w.label == "Night order volume change (%)").set_value(25).run()
+    click("Explain my current scenario")
+    history = app.session_state["owl_history"]
+    assert "volume +25%" in history[0][2][0][1] and original == history[1][2][0][1]
+    click("Clear history")
+    assert app.session_state["owl_history"] == []
+
+
 def test_dashboard_renders_all_sections_without_runtime_exceptions():
     app_path = Path(__file__).resolve().parents[1] / "app.py"
     app = AppTest.from_file(str(app_path), default_timeout=45).run()
@@ -20,6 +44,7 @@ def test_dashboard_renders_all_sections_without_runtime_exceptions():
         "Operations & retention",
         "Scenario explorer",
         "Data quality",
+        "Responsible AI",
     ]
     assert any(metric.label == "Night order share (since launch)" and metric.value == "16.89%" for metric in app.metric)
     assert any(metric.label == "SQL / Pandas questions" and metric.value == "12 / 12 pass" for metric in app.metric)

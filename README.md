@@ -10,6 +10,18 @@ Install dependencies with `python -m pip install -r requirements.txt`, then run 
 
 After generating the pipeline outputs, launch the aggregate dashboard from the repository root with `python -m streamlit run app.py`. It reads aggregate CSV and JSON files from `outputs/` and does not load the customer-level exports or SQLite database. The dashboard separates observed operating economics, randomized experiment estimates, descriptive city/store comparisons, and hypothetical financial sensitivity scenarios. City and weekly filters affect their displayed views; downloads are restricted to an explicit allowlist of aggregate files and are not changed by page filters. The scenario explorer slices the saved 108-row sensitivity grid and does not calculate forecasts.
 
+### Phase 7 — Ask Night Owl
+
+Expand **Ask Night Owl** above the dashboard tabs. Try “Why is Hyderabad losing money?” or “Explain my current scenario”. Answers cite the dashboard aggregates. Each question stands alone. The last five answers stay in session memory until cleared or the session ends. Historical scenario answers retain their original slider settings.
+
+Local mode matches keywords. For optional AI topic selection, set `OPENAI_API_KEY` in the Streamlit server environment before launch. The default model is `gpt-4.1-mini`, configurable with `OPENAI_MODEL`. Enable the OpenAI toggle for the session. Each submitted question in online mode sends the question and topic names to the Responses API with storage disabled. Avoid sensitive text. API usage may incur charges. Keep the key server-side and restrict online mode to trusted users.
+
+The model selects supported topics using a constrained JSON schema. Python builds the answer and citations from local aggregates. The assistant has no access to SQL execution or individual scores. If the service fails, the panel labels the local fallback. Topic selection can misinterpret questions, so check the displayed topic and source. For hypothetical changes, set the sliders in Scenario explorer first.
+
+### Phase 7B — Responsible AI
+
+Open **Responsible AI** for the held-out model comparison, calibration, linear SHAP explanations, subgroup error intervals and offline monitoring. Ask Night Owl supports questions about model reliability, fairness and SHAP. These views use aggregate files in `reports/night_repeat/` and run without scikit-learn or API credentials. See the [model card](reports/night_repeat/MODEL_CARD.md) for intended use, review criteria and regeneration instructions.
+
 ## Definitions
 
 Night is 00:00 inclusive through 04:00 exclusive in Asia/Kolkata. Launch is 2026-09-28 00:00 IST. Revenue is `0.22 * (GMV - discount) + delivery_fee`. Contribution is revenue minus hour-specific rider cost, packaging, and fixed night-store cost. Refund events remain separately keyed and are used in refund-adjusted GMV and refund rates; the supplied contribution formula is kept separate from refund-adjusted GMV.

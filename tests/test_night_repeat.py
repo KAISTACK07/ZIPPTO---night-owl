@@ -31,9 +31,9 @@ def test_temporal_evaluation_and_private_outputs():
     path = ROOT/"outputs"/"cleaned_orders.csv"
     if not path.exists():
         pytest.skip("Requires local pipeline outputs")
-    data = pd.read_csv(path, usecols=["customer_id","created_at_ist","order_id","is_night","gmv","delivered_minutes"])
+    data = pd.read_csv(path, usecols=["customer_id","created_at_ist","order_id","is_night","gmv","delivered_minutes","city"])
     data["created_at_ist"] = pd.to_datetime(data.created_at_ist, utc=True).dt.tz_convert("Asia/Kolkata")
-    metrics, importance, calibration, ci = evaluate(data)
+    metrics, importance, calibration, ci, groups, drift = evaluate(data, include_audit=True)
     test = metrics.loc[metrics.split.eq("test")]
     assert set(test.model) == {"prior_rate","frequency","full"}
     assert test.eligible.tolist() == [5026]*3
@@ -41,5 +41,8 @@ def test_temporal_evaluation_and_private_outputs():
     assert set(importance.feature) == set(FEATURES)
     assert calibration.customers.sum() == 5026
     assert ci[0] < ci[1]
-    for report in (metrics,importance,calibration):
+    for name, generated in [("group_audit", groups), ("feature_shift", drift)]:
+        published = pd.read_csv(ROOT/"reports"/"night_repeat"/f"{name}.csv")
+        pd.testing.assert_frame_equal(generated, published, rtol=1e-6, atol=1e-8)
+    for report in (metrics,importance,calibration,groups,drift):
         assert "customer_id" not in report

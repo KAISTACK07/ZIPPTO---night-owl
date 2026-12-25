@@ -29,3 +29,9 @@ ChatGPT checked the dashboard in Chromium, reorganized the overview around city 
 ## Phase 6 — offline repeat-order evaluation
 
 ChatGPT defined a forward 14-day return outcome, implemented time-based validation, baseline comparisons, paired bootstrap and exact linear SHAP calculations. The evaluation report records weak holdout discrimination. No model was deployed or customer scores exported.
+
+## Phase 7 — Ask Night Owl and Responsible AI
+
+The optional OpenAI integration selects approved topic names. Python supplies all answer text, values and sources from aggregate reports. The local matcher is the default. Automated checks use simulated provider responses, including timeouts and unknown topics. They do not measure a live model's routing accuracy. Input screening is partial, so users should leave sensitive information out of questions.
+
+The offline evaluation now groups errors by prior night activity and last settled night-order city. A dashboard error initially read the percentage-point gap before creating that column. The calculation now precedes row selection. The Responsible AI tab displays the corrected gap, approximate confidence intervals and the model's limitations. The reporting minimum and monitoring thresholds are provisional design choices documented in the model card.

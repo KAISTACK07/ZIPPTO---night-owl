@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -8,6 +9,8 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 from src.scenario_view import render_simulator
+from src.assistant import answer, evidence
+from src.responsible_ai import load_reports, model_evidence, render_review
 from src.dashboard_data import (
     csv_download_bytes,
     dashboard_kpis,
@@ -150,7 +153,11 @@ with st.sidebar:
     st.download_button("Download selected output", data=download_data, file_name=filename, mime="application/json" if kind == "json" else "text/csv", width="stretch")
     st.caption("Downloads contain full aggregate summaries and are not changed by page filters. Customer-level exports and the local SQLite database are not available here.")
 
-overview, experiment_tab, city_tab, ops_tab, scenarios_tab, quality_tab = st.tabs(["Overview", "Free delivery experiment", "City & store economics", "Operations & retention", "Scenario explorer", "Data quality"])
+assistant_panel = st.expander("Ask Night Owl  ·  Explore the numbers", icon=":material/forum:")
+overview, experiment_tab, city_tab, ops_tab, scenarios_tab, quality_tab, ai_tab = st.tabs([
+    "Overview", "Free delivery experiment", "City & store economics", "Operations & retention",
+    "Scenario explorer", "Data quality", "Responsible AI",
+])
 
 with overview:
     st.markdown(
@@ -314,8 +321,9 @@ with ops_tab:
     st.caption("Retention is descriptive weekly activity among observed customers. Later cohorts have fewer observable weeks.")
 
 with scenarios_tab:
+    simulator_context = None
     try:
-        render_simulator(csv("night_scenario_baseline.csv"), chart, money, COLORS)
+        simulator_context = render_simulator(csv("night_scenario_baseline.csv"), chart, money, COLORS)
     except (FileNotFoundError, pd.errors.EmptyDataError, ValueError, KeyError) as exc:
         st.error(f"Simulator baseline unavailable: {exc}. Run the analytical pipeline.")
     with st.expander("Compare the 108 saved network scenarios"):
@@ -368,6 +376,60 @@ with quality_tab:
     st.json(D["fixed"])
     st.markdown("##### Assignment integrity")
     st.json(D["integrity"])
+
+ai_cards = {}
+with ai_tab:
+    try:
+        review = load_reports()
+        render_review(review, chart)
+        ai_cards = model_evidence(review)
+    except (OSError, ValueError, KeyError, IndexError, TypeError):
+        st.warning("The repeat-order reports are missing or inconsistent. Regenerate the offline evaluation to view this section.")
+
+with assistant_panel:
+    st.caption("Ask about the launch period across all cities, or name a city. Only scenario questions use the simulator controls.")
+    key = os.getenv("OPENAI_API_KEY")
+    online = False
+    if key:
+        online = st.toggle("Use OpenAI to interpret my question", value=False)
+        st.caption("Online mode sends your question and available topic names to OpenAI. Leave out personal details and secrets.")
+    else:
+        st.caption("Local mode · Questions stay on this machine. Try a suggested question or ask about repeat rates and store performance.")
+    examples = ["Why is Hyderabad losing money?", "Should we roll out free delivery?", "Which city is closest to break-even?"]
+    if ai_cards:
+        examples.append("Can we trust the model?")
+    if simulator_context:
+        examples.append("Explain my current scenario")
+    question = None
+    for column, example in zip(st.columns(len(examples)), examples):
+        if column.button(example, width="stretch"):
+            question = example
+    with st.form("ask_night_owl", clear_on_submit=True):
+        typed = st.text_input("Your question", placeholder="How much more volume would cover fixed costs?", max_chars=350)
+        ask, clear = st.columns([3, 1])
+        if ask.form_submit_button("Ask Night Owl", type="primary", width="stretch"):
+            question = typed.strip()
+        if clear.form_submit_button("Clear history", width="stretch"):
+            st.session_state.pop("owl_history", None)
+    history = st.session_state.setdefault("owl_history", [])
+    if question:
+        with st.spinner("Looking up evidence…"):
+            cards = evidence(D, money, simulator_context) | ai_cards
+            mode, results = answer(question, cards, key if online else None)
+        history.insert(0, (question if results else None, mode, results))
+        del history[5:]
+    for prompt, mode, results in history:
+        if prompt:
+            with st.chat_message("user"):
+                st.text(prompt)
+        with st.chat_message("assistant"):
+            if not results:
+                st.info("No matching evidence. Try a suggested question or ask about night profitability, repeat rates or stores.")
+            for title, body, source in results:
+                st.markdown(f"**{title}**")
+                st.write(body)
+                st.caption(f"Source · {source}")
+            st.caption(mode)
 
 st.divider()
 st.caption("Open the sidebar to download aggregate data. Monetary values are in INR.")
