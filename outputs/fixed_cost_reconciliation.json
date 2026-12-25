@@ -1,0 +1,7 @@
+{
+  "expected_fixed_store_cost": 2060800.0,
+  "allocated_to_orders": 2060800.0,
+  "unallocated_zero_order_store_nights": 0.0,
+  "reconciled_total": 2060800.0,
+  "difference": 0.0
+}

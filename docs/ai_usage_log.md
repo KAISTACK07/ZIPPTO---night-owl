@@ -10,4 +10,10 @@ The correction reduces refund GMV from INR 3,399,985.00 after exact-only dedupli
 
 A separate AI-assisted economics implementation initially joined each store-date night allocation onto daytime orders on the same date. Inspecting the generated financial comparison exposed the inflated daytime cost. The allocation is now set to zero for non-night orders and a zero-order store-night test protects calendar costs. With the corrected logic, day contribution per order since launch is INR 97.17 and night contribution per order is INR -21.52.
 
+The statistical robustness extension also encountered an empty-cancellation edge case in a synthetic balance fixture. The implementation assumed a timestamp column existed after filtering cancellation events; the empty set had no inferred datetime dtype. The path now handles empty cancellation inputs explicitly, with a regression fixture covering zero-history customers. The full test suite is rerun after integration.
+
 Validation evidence: `python run_pipeline.py` completed with 316,981 delivered events, 10,005 refund events, and no missing refund parents. Regression tests cover canonical logical duplicates, conflicting transactions, refund-parent matching, and the supplied dataset reconciliation. These claims should be updated if subsequent tests or pipeline changes alter results.
+
+## Dashboard integration
+
+The Streamlit/Plotly dashboard reads generated aggregate CSV and JSON outputs only. It does not load customer-grain exports or SQLite. Experiment views preserve assigned-customer ITT as primary and label CUPED and city heterogeneity as secondary/exploratory. Store and city break-even views are labeled descriptive; independent-input financial sensitivity is labeled hypothetical and explicitly excludes demand elasticity. The dashboard presents existing pipeline outputs without recomputing analytical definitions.

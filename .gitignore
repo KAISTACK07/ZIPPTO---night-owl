@@ -15,6 +15,7 @@ data/README.md
 data/questions.md
 data/processed/*
 outputs/customer_level_*
+outputs/customer_*
 outputs/cleaned_orders.*
 outputs/cleaning_audit.json
 outputs/*.tmp
@@ -27,11 +28,50 @@ cost_sheet.json
 cost_rider_by_hour.csv
 
 # Generated analytical outputs
-outputs/
+outputs/*
+!outputs/answers.csv
+!outputs/assignment_integrity.json
+!outputs/city_break_even.csv
+!outputs/city_daypart_metrics.csv
+!outputs/city_profitability.csv
+!outputs/cleaning_reconciliation.csv
+!outputs/experiment_balance.csv
+!outputs/experiment_balance_love_plot.png
+!outputs/experiment_city_heterogeneity.csv
+!outputs/experiment_cuped_sensitivity.csv
+!outputs/experiment_summary.json
+!outputs/financial_sensitivity.csv
+!outputs/financial_summary.csv
+!outputs/fixed_cost_reconciliation.json
+!outputs/hourly_performance.csv
+!outputs/hourly_weekly_metrics.csv
+!outputs/novelty_sensitivity.csv
+!outputs/novelty_sensitivity.png
+!outputs/refund_rates.csv
+!outputs/sql_pandas_reconciliation.csv
+!outputs/store_night_break_even.csv
+!outputs/store_night_costs.csv
+!outputs/store_profitability.csv
+!outputs/store_utilisation.csv
+!outputs/weekly_profitability.csv
+!outputs/weekly_retention_cohorts.csv
+!outputs/weekly_retention_cohort_matrix.csv
 
 # Environment variables
 .env.*
 !.env.example
+
+# Credential and private key files
+**/credentials.json
+**/credentials.*.json
+**/service-account*.json
+**/secrets.json
+**/secrets.toml
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+.aws/credentials
 
 # Development tools
 .vscode/

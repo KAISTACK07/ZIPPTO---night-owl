@@ -1,0 +1,240 @@
+{
+  "groups": [
+    {
+      "group": "control",
+      "assigned_users": 20902,
+      "night_conversion": 0.2117500717634676,
+      "night_orders_per_assigned": 0.6501291742416994,
+      "day_orders_per_assigned": 3.421299397186872,
+      "orders_per_purchaser": 4.55134238956038,
+      "average_order_value": 558.1476982644152,
+      "repeat_rate": 0.8325802078626299,
+      "contribution_margin_per_assigned": 326.13144176546206,
+      "variable_contribution_per_assigned": 371.8356554683762,
+      "night_variable_contribution_per_assigned": 40.29843987178261,
+      "day_variable_contribution_per_assigned": 331.5372155965936
+    },
+    {
+      "group": "free_delivery",
+      "assigned_users": 21098,
+      "night_conversion": 0.21528106929566784,
+      "night_orders_per_assigned": 0.74670584889563,
+      "day_orders_per_assigned": 3.4539292823964356,
+      "orders_per_purchaser": 4.693623556826608,
+      "average_order_value": 558.5881880959097,
+      "repeat_rate": 0.8811096433289299,
+      "contribution_margin_per_assigned": 311.9727430950001,
+      "variable_contribution_per_assigned": 364.3706256043227,
+      "night_variable_contribution_per_assigned": 27.821053189875816,
+      "day_variable_contribution_per_assigned": 336.54957241444686
+    }
+  ],
+  "sample_ratio": {
+    "observed": {
+      "free_delivery": 21098,
+      "control": 20902
+    },
+    "expected_equal": 21000.0,
+    "chi_square": 0.9146666666666666,
+    "p_value": 0.33887923920748797
+  },
+  "pre_treatment_balance": {
+    "standardized_mean_difference_orders": -0.002149467801319628,
+    "standardized_mean_difference_gmv": -0.006073728251828266
+  },
+  "night_orders_per_assigned_effect": 0.0965766746539306,
+  "relative_lift": 0.1485499781894516,
+  "ci95_customer_bootstrap": [
+    0.06628388716655867,
+    0.12363667030970896
+  ],
+  "p_value_welch": 1.6609750493178304e-10,
+  "bootstrap_effects": {
+    "night_orders": {
+      "effect": 0.0965766746539306,
+      "ci95": [
+        0.06628388716655867,
+        0.12363667030970896
+      ],
+      "bootstrap_p_two_sided": 0.0009995002498750624
+    },
+    "day_orders": {
+      "effect": 0.03262988520956345,
+      "ci95": [
+        -0.025177421324159642,
+        0.08706903902732605
+      ],
+      "bootstrap_p_two_sided": 0.2818590704647676
+    },
+    "variable_contribution": {
+      "effect": -7.46502986405352,
+      "ci95": [
+        -13.552824807148104,
+        -1.420483484807507
+      ],
+      "bootstrap_p_two_sided": 0.021989005497251374
+    },
+    "night_variable_contribution": {
+      "effect": -12.477386681906797,
+      "ci95": [
+        -14.14937971943278,
+        -10.809194848415116
+      ],
+      "bootstrap_p_two_sided": 0.0009995002498750624
+    },
+    "day_variable_contribution": {
+      "effect": 5.012356817853288,
+      "ci95": [
+        -0.969975661040756,
+        11.22819743431142
+      ],
+      "bootstrap_p_two_sided": 0.10594702648675662
+    }
+  },
+  "day_orders_per_assigned_effect": 0.03262988520956345,
+  "night_variable_contribution_per_assigned_effect": -12.477386681906797,
+  "day_variable_contribution_per_assigned_effect": 5.012356817853231,
+  "combined_variable_contribution_per_assigned_effect": -7.46502986405352,
+  "estimated_treatment_total_variable_contribution_effect": -157497.20007180117,
+  "estimated_treatment_total_contribution_margin_effect_including_allocated_fixed": -298720.2245494061,
+  "fixed_store_cost_is_common_cost_not_incremental": true,
+  "weekly": [
+    {
+      "week": "2026-W40",
+      "experiment_group": "control",
+      "night_orders": 1659,
+      "assigned_users": 20902,
+      "night_orders_per_assigned": 0.07937039517749497
+    },
+    {
+      "week": "2026-W40",
+      "experiment_group": "free_delivery",
+      "night_orders": 2287,
+      "assigned_users": 21098,
+      "night_orders_per_assigned": 0.10839890036970329
+    },
+    {
+      "week": "2026-W41",
+      "experiment_group": "control",
+      "night_orders": 1649,
+      "assigned_users": 20902,
+      "night_orders_per_assigned": 0.07889197206008994
+    },
+    {
+      "week": "2026-W41",
+      "experiment_group": "free_delivery",
+      "night_orders": 2117,
+      "assigned_users": 21098,
+      "night_orders_per_assigned": 0.10034126457484122
+    },
+    {
+      "week": "2026-W42",
+      "experiment_group": "control",
+      "night_orders": 1779,
+      "assigned_users": 20902,
+      "night_orders_per_assigned": 0.08511147258635537
+    },
+    {
+      "week": "2026-W42",
+      "experiment_group": "free_delivery",
+      "night_orders": 2012,
+      "assigned_users": 21098,
+      "night_orders_per_assigned": 0.09536448952507347
+    },
+    {
+      "week": "2026-W43",
+      "experiment_group": "control",
+      "night_orders": 1652,
+      "assigned_users": 20902,
+      "night_orders_per_assigned": 0.07903549899531145
+    },
+    {
+      "week": "2026-W43",
+      "experiment_group": "free_delivery",
+      "night_orders": 1908,
+      "assigned_users": 21098,
+      "night_orders_per_assigned": 0.09043511233292255
+    },
+    {
+      "week": "2026-W44",
+      "experiment_group": "control",
+      "night_orders": 1675,
+      "assigned_users": 20902,
+      "night_orders_per_assigned": 0.08013587216534303
+    },
+    {
+      "week": "2026-W44",
+      "experiment_group": "free_delivery",
+      "night_orders": 1863,
+      "assigned_users": 21098,
+      "night_orders_per_assigned": 0.08830220874016495
+    },
+    {
+      "week": "2026-W45",
+      "experiment_group": "control",
+      "night_orders": 1703,
+      "assigned_users": 20902,
+      "night_orders_per_assigned": 0.08147545689407712
+    },
+    {
+      "week": "2026-W45",
+      "experiment_group": "free_delivery",
+      "night_orders": 1934,
+      "assigned_users": 21098,
+      "night_orders_per_assigned": 0.09166745663096028
+    },
+    {
+      "week": "2026-W46",
+      "experiment_group": "control",
+      "night_orders": 1711,
+      "assigned_users": 20902,
+      "night_orders_per_assigned": 0.08185819538800115
+    },
+    {
+      "week": "2026-W46",
+      "experiment_group": "free_delivery",
+      "night_orders": 1856,
+      "assigned_users": 21098,
+      "night_orders_per_assigned": 0.08797042373684709
+    },
+    {
+      "week": "2026-W47",
+      "experiment_group": "control",
+      "night_orders": 1761,
+      "assigned_users": 20902,
+      "night_orders_per_assigned": 0.08425031097502632
+    },
+    {
+      "week": "2026-W47",
+      "experiment_group": "free_delivery",
+      "night_orders": 1777,
+      "assigned_users": 21098,
+      "night_orders_per_assigned": 0.08422599298511707
+    }
+  ],
+  "novelty": {
+    "early_weeks": [
+      "2026-W40",
+      "2026-W41"
+    ],
+    "later_weeks": [
+      "2026-W42",
+      "2026-W43",
+      "2026-W44",
+      "2026-W45",
+      "2026-W46",
+      "2026-W47"
+    ],
+    "early_effect": 0.05047779770695959,
+    "later_effect": 0.04609887694697101,
+    "early_minus_later": 0.0043789207599885804,
+    "interaction_bootstrap_ci95": [
+      -0.016432473735777234,
+      0.024558108630556272
+    ],
+    "interaction_bootstrap_p": 0.6816591704147926
+  },
+  "assigned_customer_denominator": true,
+  "bootstrap_seed": 2026,
+  "bootstrap_replicates": 2000
+}

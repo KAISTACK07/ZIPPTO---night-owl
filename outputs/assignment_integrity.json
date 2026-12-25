@@ -1,0 +1,12 @@
+{
+  "assignment_rows": 42000,
+  "unique_assigned_customers": 42000,
+  "duplicate_assignment_rows": 0,
+  "conflicting_assignment_customers": 0,
+  "unmatched_customer_ids": 0,
+  "unassigned_customers": 0,
+  "assigned_at_min": "2026-09-28",
+  "assigned_at_max": "2026-09-28",
+  "assigned_on_launch_date_share": 1.0,
+  "assigned_users_with_zero_post_launch_orders": 4420
+}

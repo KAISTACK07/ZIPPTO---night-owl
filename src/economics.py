@@ -39,3 +39,13 @@ def allocate_night_costs(orders, stores, costs, end=None):
     calendar["fixed_cost"] = fixed
     calendar["allocated_per_order"] = calendar.fixed_cost.div(calendar.orders.where(calendar.orders.gt(0)))
     return calendar
+
+
+def attach_night_fixed_costs(orders, calendar):
+    frame=orders.copy()
+    frame["operating_date"]=frame.created_at_ist.dt.normalize()
+    allocated=calendar.loc[calendar.orders.gt(0),["store_id","operating_date","allocated_per_order"]]
+    frame=frame.merge(allocated,on=["store_id","operating_date"],how="left",validate="many_to_one")
+    frame["fixed_store_cost_per_order"]=frame.allocated_per_order.where(frame.is_night,0).fillna(0)
+    frame["contribution_margin"]=frame.variable_contribution-frame.fixed_store_cost_per_order
+    return frame

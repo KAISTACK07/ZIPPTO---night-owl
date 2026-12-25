@@ -6,6 +6,10 @@ This repository develops a reproducible analytical foundation for Zippto's 00:00
 
 Install dependencies with `python -m pip install -r requirements.txt`, then run `python run_pipeline.py`. Run validation with `python -m pytest -q`. Inputs are expected under `data/`. Generated artifacts are written to `outputs/`; the mandatory answer report is `reports/business_answers.md`.
 
+## Dashboard
+
+After generating the pipeline outputs, launch the aggregate dashboard from the repository root with `python -m streamlit run app.py`. It reads aggregate CSV and JSON files from `outputs/` and does not load the customer-level exports or SQLite database. The dashboard separates observed operating economics, randomized experiment estimates, descriptive city/store comparisons, and hypothetical financial sensitivity scenarios. City and weekly filters affect their displayed views; downloads are restricted to an explicit allowlist of aggregate files and are not changed by page filters. The scenario explorer slices the saved 108-row sensitivity grid and does not calculate forecasts.
+
 ## Definitions
 
 Night is 00:00 inclusive through 04:00 exclusive in Asia/Kolkata. Launch is 2026-09-28 00:00 IST. Revenue is `0.22 * (GMV - discount) + delivery_fee`. Contribution is revenue minus hour-specific rider cost, packaging, and fixed night-store cost. Refund events remain separately keyed and are used in refund-adjusted GMV and refund rates; the supplied contribution formula is kept separate from refund-adjusted GMV.
@@ -14,8 +18,8 @@ Cleaning normalizes source timestamps and city aliases before event deduplicatio
 
 ## Structure
 
-`src/` contains cleaning, finance, experiment, retention, metrics, database, and validation modules. `sql/` contains reproducible SQLite views and question queries. `tests/` contains unit and dataset regression checks. `docs/` records definitions, quality decisions, AI use, and handoff. `outputs/` contains generated, ignored local artifacts.
+`src/` contains cleaning, finance, experiment, retention, metrics, database, and validation modules. `sql/` contains reproducible SQLite views and question queries. `tests/` contains unit and dataset regression checks. `docs/` records definitions, quality decisions, and AI use. Reviewed aggregate outputs under `outputs/` are published; customer-level exports, the cleaning audit, and SQLite remain local and ignored.
 
 ## Status and limitations
 
-Cleaning reconciliation and integration regression tests are implemented. The pipeline also creates SQLite tables, experiment summaries, and financial aggregates. This foundation is still under active development; inspect `docs/handoff.md` for completed validation and remaining analysis. No dashboard, trained model, SHAP layer, or GenAI assistant is included.
+Cleaning reconciliation, all-12-question SQL/Pandas parity, experiment robustness, retention cohorts/features, store-night financial outputs, and an aggregate Streamlit/Plotly dashboard are implemented. The pipeline writes a pre-treatment balance summary and Love plot, matched-window novelty sensitivity table/plot, CUPED comparison, assignment integrity, city heterogeneity, fixed-cost reconciliation, city/store break-even gaps, and independent-input financial scenarios. Pipeline parity fails fast. Run tests and pipeline using the commands above. A trained model, SHAP layer, and GenAI assistant are not included.

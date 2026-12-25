@@ -1,0 +1,8 @@
+stage,rows
+raw,340249
+exact_deduplicated,339116
+logical_deduplicated,336547
+non_test_events,335647
+cancelled_non_test,8661
+refund_non_test,10005
+delivered_non_test,316981
