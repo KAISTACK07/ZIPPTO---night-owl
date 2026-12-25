@@ -28,11 +28,12 @@ def _fmt(value, money, decimals=0, currency=False):
 
 
 def render_simulator(frame, chart, money, colors):
-    st.subheader("Interactive profitability simulator")
-    st.caption("Hypothetical results across the observed Night Owl operating period. City selection and controls apply only to this simulator. No demand forecast or elasticity is assumed.")
-    city = st.selectbox("Simulator scope", ["All cities"] + sorted(frame.city.unique().tolist()), key="sim_city")
+    st.subheader("Profitability simulator")
+    st.caption("Test changes against the observed night shift. Inputs vary independently, with no demand forecast.")
+    scope, reset = st.columns([3,1], vertical_alignment="bottom")
+    city = scope.selectbox("Simulator scope", ["All cities"] + sorted(frame.city.unique().tolist()), key="sim_city")
     baseline = baseline_for_city(frame, city)
-    st.button("Reset scenario inputs", on_click=_reset)
+    reset.button("Reset scenario inputs", on_click=_reset, width="stretch")
     columns = st.columns(2)
     changes = {}
     for index, (name, label, lower, upper) in enumerate(CONTROLS):
@@ -57,10 +58,15 @@ def render_simulator(frame, chart, money, colors):
         ("contribution_per_order", "Contribution / order", 2, True),
     ]):
         current, base = scenario[key], observed[key]
-        delta = _fmt(current - base, money, decimals, currency) if current is not None and base is not None else None
+        delta = None
+        if current is not None and base is not None and round(current - base, decimals):
+            sign = "+" if current > base else "-"
+            delta = sign + _fmt(abs(current - base), money, decimals, currency)
         column.metric(name, _fmt(current, money, decimals, currency), delta=delta, delta_color="off" if key in {"orders", "fixed_cost", "net_gmv"} else "normal")
-    st.caption("Deltas compare the scenario against observed economics. Net GMV is gross GMV plus signed refunds; it is separate from the supplied contribution formula.")
+    st.caption("Changes are relative to observed results. Net GMV deducts refunds. The contribution formula excludes refunds.")
 
+    if scenario["orders"] == 0:
+        st.caption("At zero orders, the variable margin shown is for one hypothetical order. Actual contribution per order is undefined.")
     left, right = st.columns(2)
     with left:
         fig = go.Figure(go.Waterfall(
@@ -73,7 +79,7 @@ def render_simulator(frame, chart, money, colors):
             totals={"marker": {"color": colors["navy"]}},
             hovertemplate="%{x}: INR %{y:,.2f}<extra></extra>",
         ))
-        fig.update_layout(title="Scenario contribution waterfall", yaxis_title="INR")
+        fig.update_layout(title="Contribution breakdown (INR)", yaxis_title="INR")
         chart(fig, 370)
     with right:
         needed = scenario["break_even_orders"]
@@ -81,7 +87,7 @@ def render_simulator(frame, chart, money, colors):
                              y=[observed["orders"], scenario["orders"]] + ([needed] if needed is not None else []),
                              marker_color=[colors["blue"], colors["teal"], colors["orange"]],
                              hovertemplate="%{x}: %{y:,.1f}<extra></extra>"))
-        fig.update_layout(title="Order volume and break-even requirement", yaxis_title="Orders")
+        fig.update_layout(title="Orders needed to break even", yaxis_title="Orders")
         chart(fig, 370)
         if needed is None:
             st.warning("No finite positive-volume break-even is supported by these unit economics.")
@@ -101,7 +107,7 @@ def render_simulator(frame, chart, money, colors):
         column.metric(label, f"{value:.1f}%" if value is not None else "N/A")
 
     st.markdown("##### Volume and AOV sensitivity")
-    st.caption("Rider and fixed cost multipliers are held at the current selections. Each cell is a hypothetical total contribution in INR.")
+    st.caption("Rider and fixed costs use the selected settings. The cross marks your inputs on the grid.")
     volumes = np.linspace(-100, 200, 31)
     aovs = np.linspace(-50, 100, 31)
     z = [[calculate(baseline, ScenarioInputs(1 + v / 100, 1 + a / 100, inputs.rider, inputs.fixed))["contribution_margin"]
@@ -111,7 +117,7 @@ def render_simulator(frame, chart, money, colors):
                               hovertemplate="Volume %{x:+.0f}%<br>AOV %{y:+.0f}%<br>Contribution INR %{z:,.0f}<extra></extra>"))
     heat.add_trace(go.Scatter(x=[changes["volume"]], y=[changes["aov"]], mode="markers",
                              marker={"color": colors["navy"], "symbol": "x", "size": 13}, name="Selected scenario"))
-    heat.update_layout(title="Contribution sensitivity • volume × AOV", xaxis_title="Volume change (%)", yaxis_title="AOV change (%)")
+    heat.update_layout(title="Contribution (INR)", xaxis_title="Volume change (%)", yaxis_title="AOV change (%)")
     chart(heat, 440)
 
     st.markdown("##### Individual lever impact")

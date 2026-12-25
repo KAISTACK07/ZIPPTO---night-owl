@@ -38,7 +38,7 @@ def test_simulator_updates_and_resets():
     def value(label):
         return next(m.value for m in app.metric if m.label == label)
     old = value("Scenario contribution")
-    assert old == "INR -631,513"
+    assert old == "−₹6,31,513"
     next(w for w in app.slider if w.label == "Night order volume change (%)").set_value(50).run()
     assert not app.exception
     assert value("Scenario contribution") != old
@@ -48,3 +48,13 @@ def test_simulator_updates_and_resets():
     next(w for w in app.selectbox if w.label == "Simulator scope").select("Bengaluru").run()
     assert not app.exception
     assert value("Scenario night orders") == "10,070"
+
+
+def test_overview_and_experiment_report_units():
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=45).run()
+    assert not app.exception and not app.error
+    values = {metric.label: metric.value for metric in app.metric}
+    assert values["Night contribution"] == "−₹6,31,513"
+    assert values["Contribution per night order"] == "−₹21.52"
+    assert values["Night-order lift"] == "14.855%"
+    assert any("per assigned customer" in caption.value and "+0.066 to +0.124" in caption.value for caption in app.caption)

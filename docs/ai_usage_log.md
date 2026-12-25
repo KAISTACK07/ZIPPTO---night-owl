@@ -21,3 +21,11 @@ The Streamlit/Plotly dashboard reads generated aggregate CSV and JSON outputs on
 ## Phase 5 — interactive profitability simulator
 
 ChatGPT implemented the aggregate-only scenario model, city baseline export, controls, chart views and automated reconciliation tests. It used the existing financial sensitivity model as an independent check. The original raw data was kept local and unchanged. Hypothetical results use stated assumptions and do not predict demand.
+
+## Dashboard review after Phase 5
+
+ChatGPT checked the dashboard in Chromium, reorganized the overview around city break-even gaps and contribution per night order, and moved overview metrics off the simulator. Experiment intervals now show absolute effects per assigned customer separately from relative lift. Browser checks covered all six tabs on desktop, two mobile views, and the simulator’s volume, reset and city controls. The analytical pipeline and scenario formulas were unchanged.
+
+## Phase 6 — offline repeat-order evaluation
+
+ChatGPT defined a forward 14-day return outcome, implemented time-based validation, baseline comparisons, paired bootstrap and exact linear SHAP calculations. The evaluation report records weak holdout discrimination. No model was deployed or customer scores exported.

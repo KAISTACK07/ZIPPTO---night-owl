@@ -23,19 +23,22 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "outputs"
 COLORS = {"navy": "#10243A", "teal": "#087E8B", "mint": "#C9F2E3", "orange": "#F29E4C", "red": "#D85D5D", "blue": "#5B8DEF", "muted": "#64748B"}
 
-st.set_page_config(page_title="Zippto | Night Owl", page_icon="\U0001F319", layout="wide")
+st.set_page_config(page_title="Zippto | Night Owl", page_icon="\U0001F319", layout="wide", initial_sidebar_state="collapsed")
 st.markdown("""
 <style>
-    .stApp { background: #F5F7FA; color: #10243A; }
-    [data-testid="stHeader"] { background: rgba(245,247,250,.92); }
-    .hero { padding: 1.35rem 1.6rem; border-radius: 18px; color: white;
-      background: linear-gradient(115deg,#10243A 0%,#164B62 58%,#087E8B 100%); margin-bottom: 1rem; }
-    .hero h1 { margin: 0; font-size: 2rem; }
-    .hero p { margin: .35rem 0 0; color: #D9E9F0; }
-    .note { padding: .75rem 1rem; border-left: 4px solid #087E8B; border-radius: 8px;
-      background: white; color: #334155; margin: .35rem 0 1rem; }
-    div[data-testid="stMetric"] { background:white; border:1px solid #E3EAF0; padding: .9rem 1rem; border-radius: 12px; }
-    h2, h3 { color: #10243A; }
+    .stMainBlockContainer { padding-top: 4rem; max-width: 1480px; }
+    .hero {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+      gap:.4rem; background:#10243A; padding:1rem 1.45rem; color:#dcebef; border-radius:14px;}
+    .hero strong {color:white; font-size:1.4rem; letter-spacing:-.4px}
+    .hero span {font-size:.9rem; color:#a8e6df}
+    .note {margin-bottom:1rem; padding:1rem 1.2rem; background:#E1F3F0; border-radius:12px; line-height:1.55;}
+    .note strong {display:block; font-size:1.15rem; margin-bottom:.15rem}
+    div[data-testid="stMetric"] {background:white; border:1px solid #DCE5ED; padding:.8rem 1rem;
+      height:100%; border-radius:12px; font-variant-numeric:tabular-nums;}
+    [data-testid="stMetricValue"] {font-size:clamp(1.25rem,1.8vw,1.85rem)}
+    [data-testid="stMetricValue"] > div, [data-testid="stMetricLabel"] p {white-space:normal; overflow-wrap:anywhere}
+    @media(max-width:700px){.hero {padding:.7rem 1rem} .hero strong {font-size:1.15rem}
+      .hero span {font-size:.8rem} .stMainBlockContainer {padding-top:3.75rem}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -51,7 +54,14 @@ def json_file(name: str) -> dict:
 
 
 def money(value: float, decimals: int = 0) -> str:
-    return f"INR {value:,.{decimals}f}"
+    sign = "−" if value < 0 else ""
+    integer, dot, fraction = f"{abs(value):.{decimals}f}".partition(".")
+    groups = [integer[-3:]]
+    prefix = integer[:-3]
+    while prefix:
+        groups.insert(0, prefix[-2:])
+        prefix = prefix[:-2]
+    return f"{sign}₹{','.join(groups)}{dot}{fraction}"
 
 
 def format_money_columns(frame: pd.DataFrame, columns: list[str], decimals: int = 0) -> pd.DataFrame:
@@ -63,8 +73,12 @@ def format_money_columns(frame: pd.DataFrame, columns: list[str], decimals: int 
 
 
 def chart(fig, height: int = 360) -> None:
-    fig.update_layout(height=height, margin=dict(l=10, r=15, t=42, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="white", font_color=COLORS["navy"], legend_title_text="")
-    st.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
+    fig.update_layout(height=height, margin=dict(l=10, r=15, t=42 if fig.layout.title.text else 18, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="white", font_color=COLORS["navy"], legend_title_text="")
+    fig.update_layout(template="plotly_white", legend=dict(orientation="h", y=-.26, x=0), title_font_size=15,
+                      hoverlabel=dict(bgcolor="white", font_color=COLORS["navy"]))
+    fig.update_xaxes(automargin=True)
+    fig.update_yaxes(automargin=True, gridcolor="#EDF1F6")
+    st.plotly_chart(fig, width="stretch", theme=None, config={"displayModeBar": False})
 
 
 def load_all() -> dict:
@@ -116,7 +130,9 @@ except (FileNotFoundError, pd.errors.EmptyDataError, json.JSONDecodeError, Value
     st.info("Run `python run_pipeline.py` from the repository root, then refresh this page.")
     st.stop()
 
-st.markdown("<div class='hero'><h1>Night Owl | Decision dashboard</h1><p>Zippto quick-commerce | 00:00-04:00 IST | observed operating economics and randomized offer test</p></div>", unsafe_allow_html=True)
+dates = pd.to_datetime(D["store_be"]["operating_date"])
+period = f"{dates.min():%d %b} – {dates.max():%d %b %Y}"
+st.markdown(f"<div class='hero'><strong>Zippto &nbsp; / &nbsp; Night Owl</strong><span>{period} &nbsp; · &nbsp; 00:00–04:00 IST</span></div>", unsafe_allow_html=True)
 
 finance = D["finance"].set_index("daypart")
 night = finance.loc["night"]
@@ -124,15 +140,6 @@ exp = D["experiment"]
 effect_ci = exp["ci95_customer_bootstrap"]
 var = exp["bootstrap_effects"]["variable_contribution"]
 kpis = dashboard_kpis(D["finance"], D["answers"], exp, D["fixed"])
-st.markdown("<div class='note'><b>Decision read:</b> Night demand is meaningful, but observed night contribution is below zero. Free delivery lifted night orders in the randomized population while reducing variable contribution per assigned customer. Continue targeted optimization; avoid a broad offer rollout on these results.</div>", unsafe_allow_html=True)
-
-k = st.columns(5)
-k[0].metric("Delivered orders", f"{kpis['delivered_orders']:,}")
-k[1].metric("Night order share (since launch)", f"{kpis['night_order_share_pct_since_launch']:.2f}%")
-k[2].metric("Night contribution", money(kpis["night_contribution"]))
-k[3].metric("Night contribution / order", money(kpis["night_contribution_per_order"], 2))
-k[4].metric("Fixed cost reconciled", "Yes" if kpis["fixed_cost_reconciled"] else "Check")
-
 with st.sidebar:
     st.markdown("### Aggregate downloads")
     download_name = st.selectbox("Choose an output", list(DOWNLOADS))
@@ -146,21 +153,49 @@ with st.sidebar:
 overview, experiment_tab, city_tab, ops_tab, scenarios_tab, quality_tab = st.tabs(["Overview", "Free delivery experiment", "City & store economics", "Operations & retention", "Scenario explorer", "Data quality"])
 
 with overview:
-    st.subheader("Observed unit economics")
-    st.caption("Contribution includes variable costs and allocated night store cost. It is an observed accounting measure, not a causal estimate.")
-    left, right = st.columns([1.05, 1])
-    with left:
+    st.markdown(
+        f"<div class='note'><strong>Continue selectively. Hold off on a broad free-delivery rollout.</strong>"
+        f"Free delivery increased night orders by <b>{kpis['night_order_lift_pct']:.3f}%</b> but reduced combined variable contribution "
+        f"by <b>{money(-kpis['variable_contribution_effect_per_assigned'], 2)}</b> per assigned customer.</div>",
+        unsafe_allow_html=True,
+    )
+    k = st.columns(4)
+    k[0].metric("Night orders", f"{night.orders:,.0f}")
+    k[1].metric("Night order share (since launch)", f"{kpis['night_order_share_pct_since_launch']:.2f}%")
+    k[2].metric("Night contribution", money(kpis["night_contribution"]))
+    k[3].metric("Contribution per night order", money(kpis["night_contribution_per_order"], 2))
+    left, right = st.columns(2)
+    with left, st.container(border=True):
+        st.markdown("#### How close is each city to break-even?")
+        cities = D["city_be"].sort_values("required_volume_improvement_pct", ascending=False)
+        fig = go.Figure(go.Bar(y=cities.city, x=cities.required_volume_improvement_pct, orientation="h",
+            marker_color=[COLORS["teal"] if v == cities.required_volume_improvement_pct.min() else "#7894B2" for v in cities.required_volume_improvement_pct],
+            texttemplate="%{x:.1f}%", textposition="outside", cliponaxis=False,
+            customdata=cities.required_additional_orders, hovertemplate="%{y} · %{customdata:,.0f} more orders<extra></extra>"))
+        fig.update_xaxes(range=[0,max(1,cities.required_volume_improvement_pct.max()*1.32)],ticksuffix="%")
+        fig.update_layout(bargap=.45)
+        chart(fig,245)
+        st.caption("Extra orders needed at current unit economics.")
+    with right, st.container(border=True):
+        st.markdown("#### What drives the average loss per order?")
+        unit=night.variable_contribution/night.orders
+        fixed=night.fixed_store_cost/night.orders
+        fig=go.Figure(go.Waterfall(x=["Variable CM","Store cost","Net CM"], y=[unit,-fixed,0],
+            measure=["relative","relative","total"],text=[money(v,2) for v in (unit,-fixed,unit-fixed)],
+            textposition="outside", increasing_marker_color=COLORS["teal"], decreasing_marker_color=COLORS["red"],
+            totals_marker_color=COLORS["navy"],hovertemplate="%{text}<extra></extra>"))
+        fig.update_yaxes(tickprefix="₹",range=[min(0,unit-fixed)-20,max(unit,0)+20])
+        chart(fig,245)
+        sb=D["store_be"]
+        st.caption(f"{sb.break_even_achieved.sum():,} of {len(sb):,} store-nights covered fixed costs. CM means contribution margin.")
+    st.caption(f"Night metrics cover the launch period shown above. Across all 16 weeks, Zippto delivered {kpis['delivered_orders']:,} orders.")
+    with st.expander("Compare day and night economics across all 16 weeks"):
         f = D["finance"].copy()
-        fig = go.Figure()
-        for metric, label, color in [("net_revenue", "Net revenue", COLORS["blue"]), ("variable_contribution", "Variable contribution", COLORS["teal"]), ("contribution_margin", "Contribution after fixed cost", COLORS["orange"])]:
-            fig.add_trace(go.Bar(name=label, x=f["daypart"].str.title(), y=f[metric], marker_color=color))
-        fig.update_layout(barmode="group", title="Day vs night totals (INR)", yaxis_title="INR")
-        chart(fig)
-    with right:
-        fig = px.bar(f, x="daypart", y="margin_per_order", color="daypart", color_discrete_map={"day": COLORS["blue"], "night": COLORS["orange"]}, text_auto=".1f", title="Contribution per order (INR)")
-        fig.add_hline(y=0, line_color=COLORS["navy"], line_width=1)
-        fig.update_xaxes(title="")
-        chart(fig)
+        f["Daypart"] = f.daypart.str.title()
+        f["Delivered orders"] = f.orders.map(lambda n: f"{n:,}")
+        for key, label in [("net_revenue","Revenue"),("variable_contribution","Variable CM"),("contribution_margin","Total CM"),("margin_per_order","CM per order")]:
+            f[label] = f[key].map(lambda x: money(x,2))
+        st.dataframe(f[["Daypart","Delivered orders","Revenue","Variable CM","Total CM","CM per order"]], hide_index=True, width="stretch")
     st.subheader("Weekly contribution")
     w = D["weekly"].copy()
     weeks = sorted(w["week"].astype(str).unique())
@@ -179,10 +214,11 @@ with experiment_tab:
     st.subheader("Customer-randomized free-delivery test")
     st.caption("Primary comparison is intent-to-treat: all assigned customers remain in each denominator, including zero-order users.")
     e1, e2, e3, e4 = st.columns(4)
-    e1.metric("Night orders / assigned user", f"{exp['groups'][0]['night_orders_per_assigned']:.3f} to {exp['groups'][1]['night_orders_per_assigned']:.3f}")
-    e2.metric("Night-order lift", f"{exp['relative_lift']:.1%}", f"95% CI {effect_ci[0]:.3f} to {effect_ci[1]:.3f}")
-    e3.metric("Variable contribution effect / user", money(exp["combined_variable_contribution_per_assigned_effect"], 2), f"95% CI {money(var['ci95'][0], 2)} to {money(var['ci95'][1], 2)}")
-    e4.metric("Assigned users", f"{sum(g['assigned_users'] for g in exp['groups']):,}", f"SRM p={exp['sample_ratio']['p_value']:.3f}")
+    e1.metric("Night orders per assigned user", f"{exp['groups'][0]['night_orders_per_assigned']:.3f} → {exp['groups'][1]['night_orders_per_assigned']:.3f}")
+    e2.metric("Night-order lift", f"{exp['relative_lift']:.3%}")
+    e3.metric("Variable contribution effect / user", money(exp["combined_variable_contribution_per_assigned_effect"], 2))
+    e4.metric("Assigned users", f"{sum(g['assigned_users'] for g in exp['groups']):,}")
+    st.caption(f"95% bootstrap intervals per assigned customer · Night orders {effect_ci[0]:+.3f} to {effect_ci[1]:+.3f} · Combined variable contribution {money(var['ci95'][0],2)} to {money(var['ci95'][1],2)} · Sample ratio check p = {exp['sample_ratio']['p_value']:.3f}")
     groups = pd.DataFrame(exp["groups"])
     groups = groups.rename(columns={"group": "arm", "night_orders_per_assigned": "Night orders / user", "day_orders_per_assigned": "Day orders / user", "variable_contribution_per_assigned": "Variable contribution / user"})
     selected = st.selectbox("Experiment outcome", ["Night orders / user", "Day orders / user", "Variable contribution / user"])
@@ -282,40 +318,40 @@ with scenarios_tab:
         render_simulator(csv("night_scenario_baseline.csv"), chart, money, COLORS)
     except (FileNotFoundError, pd.errors.EmptyDataError, ValueError, KeyError) as exc:
         st.error(f"Simulator baseline unavailable: {exc}. Run the analytical pipeline.")
-    st.divider()
-    st.subheader("Independent-input financial sensitivity")
-    st.caption("Hypothetical scenarios vary volume, AOV, rider cost, and fixed cost independently. Hold three factors fixed to compare the saved output grid across the fourth. This is not a forecast and does not model demand elasticity.")
-    s = D["sensitivity"].copy()
-    factor_labels = {"volume_multiplier": "Order volume", "aov_multiplier": "AOV", "rider_cost_multiplier": "Rider cost", "fixed_cost_multiplier": "Fixed cost"}
-    factors = list(factor_labels)
-    varying = st.selectbox("Vary one factor", factors, format_func=lambda x: factor_labels[x])
-    fixed_values = {}
-    controls = st.columns(3)
-    for position, factor in enumerate(f for f in factors if f != varying):
-        options = sorted(s[factor].dropna().unique().tolist())
-        fixed_values[factor] = controls[position].selectbox(f"Hold {factor_labels[factor].lower()} at", options, index=options.index(1.0) if 1.0 in options else 0, format_func=lambda x: f"{x:.2g}x")
-    scenario_view = scenario_slice(s, varying, fixed_values)
-    if scenario_view.empty:
-        st.info("No saved scenarios match this combination of fixed factors.")
-    else:
-        fig = px.line(scenario_view, x=varying, y="contribution_margin", markers=True, text="contribution_margin", title=f"Contribution (INR) as {factor_labels[varying].lower()} changes", labels={varying: factor_labels[varying], "contribution_margin": "Contribution (INR)"})
-        fig.update_traces(texttemplate="INR %{y:,.0f}", textposition="top center")
-        fig.add_hline(y=0, line_dash="dash", line_color=COLORS["navy"])
-        chart(fig, 390)
-    if scenario_view.empty:
-        st.caption("Choose another combination of fixed scenario factors to see saved outcomes.")
-    else:
-        lows, highs = scenario_view.loc[scenario_view.contribution_margin.idxmin()], scenario_view.loc[scenario_view.contribution_margin.idxmax()]
-        a, b, c = st.columns(3)
-        a.metric("Contribution range", f"{money(lows.contribution_margin)} to {money(highs.contribution_margin)}")
-        b.metric("Lowest point", f"{lows[varying]:.2g}x {factor_labels[varying].lower()}")
-        c.metric("Highest point", f"{highs[varying]:.2g}x {factor_labels[varying].lower()}")
-    scenario_table = scenario_view.copy()
-    scenario_table = format_money_columns(scenario_table, ["variable_contribution", "fixed_cost", "contribution_margin"])
-    if scenario_table.empty:
-        st.info("No scenario rows to display.")
-    else:
-        st.dataframe(scenario_table, hide_index=True, width="stretch")
+    with st.expander("Compare the 108 saved network scenarios"):
+        st.caption("This separate comparison uses all cities and its own controls.")
+        st.caption("Hypothetical scenarios vary volume, AOV, rider cost, and fixed cost independently. Hold three factors fixed to compare the saved output grid across the fourth. This is not a forecast and does not model demand elasticity.")
+        s = D["sensitivity"].copy()
+        factor_labels = {"volume_multiplier": "Order volume", "aov_multiplier": "AOV", "rider_cost_multiplier": "Rider cost", "fixed_cost_multiplier": "Fixed cost"}
+        factors = list(factor_labels)
+        varying = st.selectbox("Vary one factor", factors, format_func=lambda x: factor_labels[x])
+        fixed_values = {}
+        controls = st.columns(3)
+        for position, factor in enumerate(f for f in factors if f != varying):
+            options = sorted(s[factor].dropna().unique().tolist())
+            fixed_values[factor] = controls[position].selectbox(f"Hold {factor_labels[factor].lower()} at", options, index=options.index(1.0) if 1.0 in options else 0, format_func=lambda x: f"{x:.2g}x")
+        scenario_view = scenario_slice(s, varying, fixed_values)
+        if scenario_view.empty:
+            st.info("No saved scenarios match this combination of fixed factors.")
+        else:
+            fig = px.line(scenario_view, x=varying, y="contribution_margin", markers=True, text="contribution_margin", title=f"Contribution (INR) as {factor_labels[varying].lower()} changes", labels={varying: factor_labels[varying], "contribution_margin": "Contribution (INR)"})
+            fig.update_traces(texttemplate="INR %{y:,.0f}", textposition="top center")
+            fig.add_hline(y=0, line_dash="dash", line_color=COLORS["navy"])
+            chart(fig, 390)
+        if scenario_view.empty:
+            st.caption("Choose another combination of fixed scenario factors to see saved outcomes.")
+        else:
+            lows, highs = scenario_view.loc[scenario_view.contribution_margin.idxmin()], scenario_view.loc[scenario_view.contribution_margin.idxmax()]
+            a, b, c = st.columns(3)
+            a.metric("Contribution range", f"{money(lows.contribution_margin)} to {money(highs.contribution_margin)}")
+            b.metric("Lowest point", f"{lows[varying]:.2g}x {factor_labels[varying].lower()}")
+            c.metric("Highest point", f"{highs[varying]:.2g}x {factor_labels[varying].lower()}")
+        scenario_table = scenario_view.copy()
+        scenario_table = format_money_columns(scenario_table, ["variable_contribution", "fixed_cost", "contribution_margin"])
+        if scenario_table.empty:
+            st.info("No scenario rows to display.")
+        else:
+            st.dataframe(scenario_table, hide_index=True, width="stretch")
 
 with quality_tab:
     st.subheader("Pipeline and reconciliation checks")
@@ -328,9 +364,10 @@ with quality_tab:
     st.markdown("##### SQL and Pandas parity")
     st.dataframe(D["reconciliation"], hide_index=True, width="stretch")
     st.markdown("##### Fixed-cost reconciliation")
+    st.caption("Fixed costs reconcile." if kpis["fixed_cost_reconciled"] else "Review the fixed-cost difference.")
     st.json(D["fixed"])
     st.markdown("##### Assignment integrity")
     st.json(D["integrity"])
 
 st.divider()
-st.caption("Source: local generated aggregate outputs under `outputs/`. Monetary values are INR. Night = 00:00 inclusive to 04:00 exclusive IST. Customer-grain exports and the SQLite database are not loaded by this dashboard.")
+st.caption("Open the sidebar to download aggregate data. Monetary values are in INR.")
