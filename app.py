@@ -7,6 +7,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from src.scenario_view import render_simulator
 from src.dashboard_data import (
     csv_download_bytes,
     dashboard_kpis,
@@ -277,6 +278,11 @@ with ops_tab:
     st.caption("Retention is descriptive weekly activity among observed customers. Later cohorts have fewer observable weeks.")
 
 with scenarios_tab:
+    try:
+        render_simulator(csv("night_scenario_baseline.csv"), chart, money, COLORS)
+    except (FileNotFoundError, pd.errors.EmptyDataError, ValueError, KeyError) as exc:
+        st.error(f"Simulator baseline unavailable: {exc}. Run the analytical pipeline.")
+    st.divider()
     st.subheader("Independent-input financial sensitivity")
     st.caption("Hypothetical scenarios vary volume, AOV, rider cost, and fixed cost independently. Hold three factors fixed to compare the saved output grid across the fourth. This is not a forecast and does not model demand elasticity.")
     s = D["sensitivity"].copy()

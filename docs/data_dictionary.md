@@ -45,3 +45,7 @@ SQLite tables: `orders` (clean delivered orders with economics), `refunds` (dedu
 | `financial_sensitivity.csv` | independent volume/AOV/rider/fixed multipliers, hypothetical contribution and required break-even volume |
 
 Customer-level `customer_features.csv`, `customer_future_labels.csv`, and `customer_analytics.csv` are generated locally and ignored by Git.
+
+## Scenario baseline
+
+`outputs/night_scenario_baseline.csv` contains one row per city, aggregated over the observed Night Owl operating period: `city`, `orders`, `gross_gmv`, `discounts`, signed `refund_gmv`, `goods_revenue`, `delivery_fees`, `rider_cost`, `packaging_cost`, and expected `fixed_cost`. All money fields are INR totals. Fixed cost includes enabled store-nights irrespective of order volume. The simulator consumes no customer identifiers or order records.

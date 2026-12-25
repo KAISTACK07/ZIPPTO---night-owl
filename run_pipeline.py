@@ -15,6 +15,7 @@ from src.retention import customer_features, future_labels, weekly_retention, we
 from src.experiment_robustness import pre_treatment_balance, save_love_plot, novelty_sensitivity, save_novelty_plot, assignment_integrity, cuped_sensitivity, city_experiment_heterogeneity
 from src.finance import city_break_even, financial_sensitivity
 from src.recommendation import append_business_recommendation
+from src.scenario import scenario_baselines
 
 
 def main():
@@ -67,6 +68,7 @@ def main():
     break_even_by_store_night(econ,calendar).to_csv(out/"store_night_break_even.csv",index=False)
     city_gap=city_break_even(econ,calendar,data["stores"])
     city_gap.to_csv(out/"city_break_even.csv",index=False)
+    scenario_baselines(econ, city_gap).to_csv(out/"night_scenario_baseline.csv", index=False)
     financial_sensitivity(econ,calendar,costs).to_csv(out/"financial_sensitivity.csv",index=False)
     feature_cutoff=econ.created_at_ist.max().normalize()+pd.Timedelta(days=1)-pd.Timedelta(days=28)
     customer_features(econ,feature_cutoff,data["customers"]).to_csv(out/"customer_features.csv",index=False)

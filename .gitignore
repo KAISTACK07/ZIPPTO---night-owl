@@ -42,6 +42,7 @@ outputs/*
 !outputs/experiment_summary.json
 !outputs/financial_sensitivity.csv
 !outputs/financial_summary.csv
+!outputs/night_scenario_baseline.csv
 !outputs/fixed_cost_reconciliation.json
 !outputs/hourly_performance.csv
 !outputs/hourly_weekly_metrics.csv

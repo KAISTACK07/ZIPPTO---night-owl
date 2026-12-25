@@ -27,3 +27,19 @@ Historical features must be computed strictly before a declared observation cuto
 ## Financial sensitivity
 
 Scenario outputs vary order volume, AOV, rider cost, and fixed store cost independently. The AOV factor scales gross GMV and discounts proportionately; order volume scales order-level fees and costs; rider-cost and fixed-cost factors alter those cost totals. No demand elasticity or interaction between scenario inputs is assumed. Scenario rows are hypothetical, not causal or forecast estimates. Break-even uses observed variable contribution per order and fixed cost; non-positive unit contribution has no finite break-even volume.
+
+## Phase 5 interactive scenario model
+
+The city baseline includes observed night orders, gross GMV, discounts, signed refund GMV, goods revenue (net revenue less delivery fees), delivery fees, rider costs, packaging costs and expected fixed night-store costs. Network baselines sum these components before deriving per-order metrics.
+
+With multipliers V (volume), A (AOV), R (rider cost) and F (fixed cost):
+- Orders = observed orders × V.
+- Gross GMV, discounts, refund GMV and goods revenue = observed amount × V × A.
+- Net GMV = gross GMV + signed refunds.
+- Delivery fees and packaging = observed amount × V.
+- Rider cost = observed cost × V × R, fixed cost = observed cost × F.
+- Variable contribution = goods revenue + fees − rider cost − packaging.
+- Total contribution = variable contribution − fixed cost.
+- Break-even volume = fixed cost / variable contribution per order, rounded up for whole-order requirements. Non-positive unit margins cannot cover positive fixed costs. Zero observed volume leaves unknown unit economics. Zero scenario volume still incurs fixed operating costs and has undefined net contribution per order.
+
+Unit economics are derived at the chosen input settings even if scenario volume is zero. Single-lever thresholds hold other inputs constant and express changes relative to the current scenario inputs. Network break-even assumes observed city mix. The saved 108-row grid is retained as independent reconciliation evidence. No demand elasticity, intervention impact or forecast is inferred.

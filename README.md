@@ -23,3 +23,9 @@ Cleaning normalizes source timestamps and city aliases before event deduplicatio
 ## Status and limitations
 
 Cleaning reconciliation, all-12-question SQL/Pandas parity, experiment robustness, retention cohorts/features, store-night financial outputs, and an aggregate Streamlit/Plotly dashboard are implemented. The pipeline writes a pre-treatment balance summary and Love plot, matched-window novelty sensitivity table/plot, CUPED comparison, assignment integrity, city heterogeneity, fixed-cost reconciliation, city/store break-even gaps, and independent-input financial scenarios. Pipeline parity fails fast. Run tests and pipeline using the commands above. A trained model, SHAP layer, and GenAI assistant are not included.
+
+### Interactive profitability simulator
+
+Open **Scenario explorer** to select the entire operation or a single city and adjust night order volume, AOV, rider cost per order and fixed operating costs using independent percentage changes. Reset restores the observed inputs. The simulator provides an observed/scenario comparison, contribution waterfall, required break-even volume, one-lever break-even thresholds, a volume/AOV sensitivity heatmap and city comparisons at the same settings. The original saved grid remains available below it.
+
+The simulator loads only `outputs/night_scenario_baseline.csv` (city-level totals produced by the pipeline). It can run with reviewed aggregate outputs and no raw data. AOV scales gross GMV, discounts, refund amounts and goods revenue per order proportionally; delivery fees and packaging per order are held constant. Net GMV is refund-adjusted gross GMV. Refunds remain separate from the supplied contribution definition. Volume changes keep the city mix and per-order economics unchanged at the selected inputs. The tool is hypothetical and assumes no demand or price elasticity.

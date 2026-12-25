@@ -12,7 +12,7 @@ import pandas as pd
 AGGREGATE_CSV_FILES = frozenset({
     "answers.csv", "city_break_even.csv", "city_daypart_metrics.csv", "city_profitability.csv",
     "cleaning_reconciliation.csv", "experiment_balance.csv", "experiment_city_heterogeneity.csv",
-    "experiment_cuped_sensitivity.csv", "financial_sensitivity.csv", "financial_summary.csv",
+    "experiment_cuped_sensitivity.csv", "financial_sensitivity.csv", "financial_summary.csv", "night_scenario_baseline.csv",
     "hourly_performance.csv", "hourly_weekly_metrics.csv", "novelty_sensitivity.csv",
     "refund_rates.csv", "sql_pandas_reconciliation.csv", "store_night_break_even.csv",
     "store_night_costs.csv", "store_profitability.csv", "store_utilisation.csv",

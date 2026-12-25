@@ -17,3 +17,7 @@ Validation evidence: `python run_pipeline.py` completed with 316,981 delivered e
 ## Dashboard integration
 
 The Streamlit/Plotly dashboard reads generated aggregate CSV and JSON outputs only. It does not load customer-grain exports or SQLite. Experiment views preserve assigned-customer ITT as primary and label CUPED and city heterogeneity as secondary/exploratory. Store and city break-even views are labeled descriptive; independent-input financial sensitivity is labeled hypothetical and explicitly excludes demand elasticity. The dashboard presents existing pipeline outputs without recomputing analytical definitions.
+
+## Phase 5 — interactive profitability simulator
+
+ChatGPT implemented the aggregate-only scenario model, city baseline export, controls, chart views and automated reconciliation tests. It used the existing financial sensitivity model as an independent check. The original raw data was kept local and unchanged. Hypothetical results use stated assumptions and do not predict demand.
