@@ -1,5 +1,7 @@
 # Zippto Night Owl | Midnight delivery economics
 
+**[Open the live dashboard](https://zippto-night-owl-kaistack07.streamlit.app/)** · Public access · No API key required
+
 **Should Zippto expand midnight delivery?** The first eight weeks brought 29,343 night orders and a ₹6.32 lakh contribution loss. Bengaluru was closest to break-even, needing 361 more orders at the observed city economics. Free delivery increased night orders per assigned customer by 14.855% while reducing day and night variable contribution by ₹7.47 per assigned customer.
 
 **Recommendation** — Keep the pilot focused on existing stores. Test Bengaluru first and hold off on a wider fee waiver.
