@@ -128,9 +128,8 @@ DOWNLOADS = {
 
 try:
     D = load_all()
-except (FileNotFoundError, pd.errors.EmptyDataError, json.JSONDecodeError, ValueError) as exc:
-    st.error(f"Dashboard data is unavailable or incomplete: {exc}")
-    st.info("Run `python run_pipeline.py` from the repository root, then refresh this page.")
+except (FileNotFoundError, pd.errors.EmptyDataError, json.JSONDecodeError, ValueError):
+    st.error("Dashboard data is unavailable or incomplete. Please contact the dashboard owner.")
     st.stop()
 
 dates = pd.to_datetime(D["store_be"]["operating_date"])
@@ -324,8 +323,8 @@ with scenarios_tab:
     simulator_context = None
     try:
         simulator_context = render_simulator(csv("night_scenario_baseline.csv"), chart, money, COLORS)
-    except (FileNotFoundError, pd.errors.EmptyDataError, ValueError, KeyError) as exc:
-        st.error(f"Simulator baseline unavailable: {exc}. Run the analytical pipeline.")
+    except (FileNotFoundError, pd.errors.EmptyDataError, ValueError, KeyError):
+        st.error("Simulator data is unavailable. Please contact the dashboard owner.")
     with st.expander("Compare the 108 saved network scenarios"):
         st.caption("This separate comparison uses all cities and its own controls.")
         st.caption("Hypothetical scenarios vary volume, AOV, rider cost, and fixed cost independently. Hold three factors fixed to compare the saved output grid across the fourth. This is not a forecast and does not model demand elasticity.")
@@ -388,13 +387,14 @@ with ai_tab:
 
 with assistant_panel:
     st.caption("Ask about the launch period across all cities, or name a city. Only scenario questions use the simulator controls.")
-    key = os.getenv("OPENAI_API_KEY")
+    # Public demos stay offline even if the host has a shared API credential.
+    key = os.getenv("OPENAI_API_KEY") if os.getenv("NIGHT_OWL_ENABLE_OPENAI") == "1" else None
     online = False
     if key:
         online = st.toggle("Use OpenAI to interpret my question", value=False)
         st.caption("Online mode sends your question and available topic names to OpenAI. Leave out personal details and secrets.")
     else:
-        st.caption("Local mode · Questions stay on this machine. Try a suggested question or ask about repeat rates and store performance.")
+        st.caption("Free mode · The dashboard server matches your question to published results without sending it to an AI provider. Please leave out personal details.")
     examples = ["Why is Hyderabad losing money?", "Should we roll out free delivery?", "Which city is closest to break-even?"]
     if ai_cards:
         examples.append("Can we trust the model?")

@@ -8,6 +8,19 @@ pytest.importorskip("plotly")
 from streamlit.testing.v1 import AppTest
 
 
+def test_public_demo_uses_free_mode_even_with_a_shared_server_key(monkeypatch):
+    monkeypatch.delenv("NIGHT_OWL_ENABLE_OPENAI", raising=False)
+    monkeypatch.setenv("OPENAI_API_KEY", "test-only")
+    app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=60).run()
+    assert not app.exception and not app.error
+    assert any("Research only" in item.value for item in app.warning)
+    assert not any("OpenAI" in item.label for item in app.toggle)
+    assert any("Free mode" in item.value for item in app.caption)
+    next(b for b in app.button if b.label == "Should we roll out free delivery?").click().run()
+    assert app.session_state["owl_history"][0][1] == "Local topic matching"
+    assert "14.855%" in app.session_state["owl_history"][0][2][0][1]
+
+
 def test_assistant_and_responsible_ai_interactions(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     app = AppTest.from_file(str(Path(__file__).resolve().parents[1] / "app.py"), default_timeout=60).run()

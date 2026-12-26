@@ -1,20 +1,45 @@
-# Zippto Night Owl — analytical foundation
+# Zippto Night Owl | Midnight delivery economics
 
-This repository develops a reproducible analytical foundation for Zippto's 00:00–04:00 IST quick-commerce operation and randomized free-delivery experiment. The source dataset guide and original business questions are preserved at `data/README.md` and `data/questions.md`; original input files remain unchanged and are excluded from Git.
+**Should Zippto expand midnight delivery?** The first eight weeks brought 29,343 night orders and a ₹6.32 lakh contribution loss. Bengaluru was closest to break-even, needing 361 more orders at the observed city economics. Free delivery increased night orders per assigned customer by 14.855% while reducing day and night variable contribution by ₹7.47 per assigned customer.
 
-## Run
+**Recommendation** — Keep the pilot focused on existing stores. Test Bengaluru first and hold off on a wider fee waiver.
 
-Install dependencies with `python -m pip install -r requirements.txt`, then run `python run_pipeline.py`. Run validation with `python -m pytest -q`. Inputs are expected under `data/`. Generated artifacts are written to `outputs/`; the mandatory answer report is `reports/business_answers.md`.
+[Business answers and SQL](reports/business_answers.md) · [Methods](docs/methodology.md) · [Experiment results](outputs/experiment_summary.json) · [Model card](reports/night_repeat/MODEL_CARD.md)
+
+## Run the dashboard from a clean checkout
+
+Use Python 3.12 in a fresh environment. The repository includes the aggregate results. No private datasets, trained models or API keys are needed for the demo.
+
+```sh
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+### Two-minute walkthrough
+
+1. **Overview** — Check the eight-week contribution loss and the gap between revenue and cost per night order.
+2. **Free delivery experiment** — Compare the order lift with the change in contribution across 42,000 randomized customers.
+3. **City & store economics** — Select Bengaluru and compare its 3.6% volume gap with Hyderabad’s 105.0%.
+4. **Scenario explorer** — Select All cities and raise volume by 25%. The loss falls to about ₹2.74 lakh. Now increase basket value by 5% and reduce rider and fixed costs by 10% each. The hypothetical result moves to +₹3.32 lakh. Reset the controls to return to observed results.
+5. **Ask Night Owl** — Select “Can we trust the model?” and open **Responsible AI** to see why the model is unsuitable for individual offers.
+
+### Deployment and validation
+
+On [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select `KAISTACK07/ZIPPTO---night-owl`, branch `main`, entry point `app.py` and Python 3.12. Leave secrets empty for the free public demo. Keep the reviewed CSV and JSON files under `outputs/` and the six evaluation tables under `reports/night_repeat/`.
+
+Run the public checks with `python -m pytest -q --ignore=tests/test_dataset_regression.py`. The supplied-data regression requires the private inputs. The optional model tests require scikit-learn.
+
+To regenerate results locally with authorized source files under `data/`, run `python run_pipeline.py`, then `python -m pytest -q`. Review aggregate changes before publishing. Keep private inputs, customer-level exports and SQLite files local.
 
 ## Dashboard
 
-After generating the pipeline outputs, launch the aggregate dashboard from the repository root with `python -m streamlit run app.py`. It reads aggregate CSV and JSON files from `outputs/` and does not load the customer-level exports or SQLite database. The dashboard separates observed operating economics, randomized experiment estimates, descriptive city/store comparisons, and hypothetical financial sensitivity scenarios. City and weekly filters affect their displayed views; downloads are restricted to an explicit allowlist of aggregate files and are not changed by page filters. The scenario explorer slices the saved 108-row sensitivity grid and does not calculate forecasts.
+The dashboard separates observed operating economics, randomized experiment estimates, descriptive city and store comparisons, and hypothetical scenarios. City and weekly filters affect their own views. Sidebar downloads always contain complete approved aggregate tables. The interactive simulator and the separate 108-row scenario grid illustrate assumptions without forecasting demand.
 
 ### Phase 7 — Ask Night Owl
 
 Expand **Ask Night Owl** above the dashboard tabs. Try “Why is Hyderabad losing money?” or “Explain my current scenario”. Answers cite the dashboard aggregates. Each question stands alone. The last five answers stay in session memory until cleared or the session ends. Historical scenario answers retain their original slider settings.
 
-Local mode matches keywords. For optional AI topic selection, set `OPENAI_API_KEY` in the Streamlit server environment before launch. The default model is `gpt-4.1-mini`, configurable with `OPENAI_MODEL`. Enable the OpenAI toggle for the session. Each submitted question in online mode sends the question and topic names to the Responses API with storage disabled. Avoid sensitive text. API usage may incur charges. Keep the key server-side and restrict online mode to trusted users.
+Free mode matches keywords on the app server. For a private deployment with trusted users only, set both `NIGHT_OWL_ENABLE_OPENAI=1` and `OPENAI_API_KEY` on the server before launch. The default model is `gpt-4.1-mini`, configurable with `OPENAI_MODEL`. Enable the OpenAI toggle for the session. Each submitted question in online mode sends the question and topic names to the Responses API with storage disabled. Avoid sensitive text. API usage may incur charges. Keep the key server-side.
 
 The model selects supported topics using a constrained JSON schema. Python builds the answer and citations from local aggregates. The assistant has no access to SQL execution or individual scores. If the service fails, the panel labels the local fallback. Topic selection can misinterpret questions, so check the displayed topic and source. For hypothetical changes, set the sliders in Scenario explorer first.
 
