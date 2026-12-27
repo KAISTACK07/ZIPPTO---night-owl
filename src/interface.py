@@ -54,7 +54,7 @@ def stylesheet():
 def header():
     st.html(stylesheet())
     with st.container(horizontal=True, vertical_alignment="center", key="masthead"):
-        st.html(f'<div class="identity"><b>zippto</b><span>Night Owl<small>Live demo</small></span></div>')
+        st.html('<div class="identity"><b>zippto</b><span>Night Owl</span></div>')
         ask = st.popover("Ask Night Owl", icon=":material/auto_awesome:", type="primary", key="ask")
         export = st.popover("Export", icon=":material/download:", key="export")
     return ask, export
