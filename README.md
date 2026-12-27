@@ -65,12 +65,12 @@ The eight-week pilot generated **29,343 night orders**, but earned **−₹6.32 
 <details>
 <summary><strong>View Ask Night Owl interface</strong></summary>
 <br/>
-<img src="docs/screenshots/assistant.jpg" alt="Ask Night Owl panel showing supported business questions" width="100%">
+<img src="docs/screenshots/assistant.jpg" alt="Ask Night Owl panel showing the free-delivery recommendation with effects, intervals, and its cited evidence source" width="100%">
 <br/>
 <em>Ask about the pilot, city economics, the experiment, a scenario or model reliability. The public demo answers from reviewed aggregates via local topic matching.</em>
 </details>
 
-*Screenshots captured from the actual deployed dashboard on 27 December 2026. All analytical figures use the validated release `83faf25`.*
+*Screenshots captured from the actual deployed dashboard on 27 December 2026 after the interface refinement in `a986282`. All analytical figures use the validated release `83faf25`.*
 
 ## What makes this project useful?
 
