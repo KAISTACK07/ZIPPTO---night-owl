@@ -61,10 +61,26 @@ def test_dashboard_renders_all_sections_without_runtime_exceptions():
     ]
     assert any(metric.label == "Night order share" and metric.value == "16.89%" for metric in app.metric)
     assert any(metric.label == "SQL / Pandas questions" and metric.value == "12 / 12 pass" for metric in app.metric)
-    next(w for w in app.selectbox if w.label == "Hour band (IST)").select("Night").run()
+    assert next(w.value for w in app.selectbox if w.label == "Hour band (IST)") == "Night"
     assert next(m.value for m in app.metric if m.label == "Delivered orders in selection") == "29,343"
     assert next(m.value for m in app.metric if m.label == "Repeat rate") == "85.72%"
     assert len(app.get("download_button")) == 1
+
+    next(w for w in app.selectbox if w.label == "KPI city").select("Bengaluru").run()
+    store = next(w for w in app.selectbox if w.label == "KPI store drill-down")
+    store.select(store.options[1]).run()
+    next(w for w in app.selectbox if w.label == "KPI ISO week").select("2026-W40").run()
+    next(w for w in app.selectbox if w.label == "Experiment group").select("control").run()
+    assert not app.exception and not app.error
+    next(w for w in app.selectbox if w.label == "KPI city").select("Mumbai").run()
+    assert next(w.value for w in app.selectbox if w.label == "KPI store drill-down") == "All"
+    next(w for w in app.selectbox if w.label == "Hour band (IST)").select("Day").run()
+    next(b for b in app.button if b.label == "Reset filters").click().run()
+    assert not app.exception and not app.error
+    assert next(w.value for w in app.selectbox if w.label == "Hour band (IST)") == "Night"
+    assert next(m.value for m in app.metric if m.label == "Delivered orders in selection") == "29,343"
+    assert next(w.value for w in app.selectbox if w.label == "KPI ISO week") == "All"
+    assert next(w.value for w in app.selectbox if w.label == "Experiment group") == "All"
 
     city_filter = next(widget for widget in app.selectbox if widget.label == "Filter city and store views")
     city_filter.select("Hyderabad").run()

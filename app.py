@@ -8,7 +8,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
-from src.interface import COLORS, TABS, header, heading, banner, highlights, trend, city_gaps, night_weeks, chart
+from src.interface import COLORS, TABS, header, heading, banner, recommendation, highlights, trend, city_gaps, night_weeks, chart
 from src.scenario_view import render_simulator
 from src.assistant import answer, evidence
 from src.responsible_ai import load_reports, model_evidence, render_review
@@ -25,7 +25,19 @@ from src.dashboard_data import (
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "outputs"
-st.set_page_config(page_title="Zippto | Night Owl", page_icon="🌙", layout="wide")
+st.set_page_config(page_title="Zippto Night Owl | Live Demo", page_icon="🌙", layout="wide", initial_sidebar_state="collapsed")
+
+
+PILOT_DEFAULTS = {"pilot_city": "All", "pilot_week": "All", "pilot_band": "Night",
+                  "pilot_arm": "All", "pilot_store": "All"}
+
+
+def reset_pilot_filters():
+    st.session_state.update(PILOT_DEFAULTS)
+
+
+def reset_pilot_store():
+    st.session_state["pilot_store"] = "All"
 
 
 @st.cache_data(show_spinner=False)
@@ -131,34 +143,54 @@ overview, experiment_tab, city_tab, ops_tab, scenarios_tab, quality_tab, ai_tab 
 with overview:
     sb = D["store_be"]
     banner(period, D["city_be"].city.nunique(), sb.store_id.nunique())
-    with st.container(border=True):
-        st.subheader("Explore pilot KPIs")
-        st.caption("28 September – 22 November 2026 · Delivered orders. All filters apply together.")
+    closest = D["city_be"].nsmallest(1, "required_volume_improvement_pct").iloc[0]
+    recommendation(closest, kpis, money)
+    for key, value in PILOT_DEFAULTS.items():
+        st.session_state.setdefault(key, value)
+    with st.container(key="pilot-explorer"):
+        with st.container(horizontal=True, vertical_alignment="center", key="pilot-heading"):
+            st.subheader("Explore pilot KPIs")
+            st.button("Reset filters", key="reset_pilot", icon=":material/restart_alt:",
+                      on_click=reset_pilot_filters)
+        st.caption("28 Sep – 22 Nov 2026 · Delivered orders · Filters apply together")
         slices = D["pilot"]
-        a, b, c, d = st.columns(4)
-        city = a.selectbox("KPI city", ["All"] + sorted(set(slices.city) - {"All"}))
-        week = b.selectbox("KPI ISO week", ["All"] + sorted(set(slices.week) - {"All"}))
-        band = c.selectbox("Hour band (IST)", ["All", "Night", "Day"],
-                           format_func=lambda x: {"All":"All hours", "Night":"00:00–04:00", "Day":"04:00–24:00"}[x])
-        arm = d.selectbox("Experiment group", ["All", "control", "free_delivery", "Unassigned"],
-                          format_func=lambda x: {"All":"All customers","control":"Control","free_delivery":"Free delivery","Unassigned":"Unassigned"}[x])
-        store_options = sorted(set(slices.loc[slices.city.eq(city), "store_id"]) - {"All"})
-        store = st.selectbox("KPI store drill-down", ["All"] + store_options, disabled=not store_options)
+        with st.container(key="pilot-filters"):
+            a, b, c, d, e = st.columns([1.05, 1, 1.18, 1.15, 1])
+            city = a.selectbox("KPI city", ["All"] + sorted(set(slices.city) - {"All"}),
+                               key="pilot_city", on_change=reset_pilot_store,
+                               format_func=lambda x: "All cities" if x == "All" else x)
+            week = b.selectbox("KPI ISO week", ["All"] + sorted(set(slices.week) - {"All"}),
+                               key="pilot_week", format_func=lambda x: "All weeks" if x == "All" else x)
+            band = c.selectbox("Hour band (IST)", ["All", "Night", "Day"], key="pilot_band",
+                               format_func=lambda x: {"All":"All hours", "Night":"00:00–04:00", "Day":"04:00–24:00"}[x])
+            arm = d.selectbox("Experiment group", ["All", "control", "free_delivery", "Unassigned"],
+                              key="pilot_arm",
+                              format_func=lambda x: {"All":"All customers","control":"Control","free_delivery":"Free delivery","Unassigned":"Unassigned"}[x])
+            store_options = sorted(set(slices.loc[slices.city.eq(city), "store_id"]) - {"All"})
+            store = e.selectbox("KPI store drill-down", ["All"] + store_options,
+                                key="pilot_store", disabled=not store_options,
+                                format_func=lambda x: "All stores" if x == "All" else x)
+        if city == "All":
+            st.caption("Select a city to explore its stores.")
         selected = slices.loc[slices.city.eq(city) & slices.store_id.eq(store) &
                               slices.week.eq(week) & slices.band.eq(band) & slices.arm.eq(arm)]
         if selected.empty:
             st.info("No published KPI for this selection (empty or fewer than 20 buyers).")
         else:
             row = selected.iloc[0]
-            k = st.columns(3) + st.columns(3)
-            k[0].metric("Delivered orders in selection", f"{row.orders:,.0f}")
-            k[1].metric("Gross GMV", money(row.gmv))
-            k[2].metric("AOV", money(row.gmv / row.orders, 2))
-            k[3].metric("Margin per order", money(row.margin / row.orders, 2))
-            k[4].metric("Repeat rate", f"{row.repeaters / row.purchasers:.2%}")
-            k[5].metric("On-time %", f"{row.on_time / row.orders:.2%}")
+            with st.container(key="pilot-metrics"):
+                k = st.columns(3) + st.columns(3)
+                k[0].metric("Delivered orders in selection", f"{row.orders:,.0f}")
+                k[1].metric("Gross GMV", money(row.gmv))
+                k[2].metric("AOV", money(row.gmv / row.orders, 2))
+                tone = "loss" if row.margin < 0 else "gain" if row.margin > 0 else "neutral"
+                with k[3], st.container(key=f"pilot-margin-{tone}"):
+                    st.metric("Margin per order", money(row.margin / row.orders, 2),
+                              help="Contribution after allocated night-store costs per delivered order.")
+                k[4].metric("Repeat rate", f"{row.repeaters / row.purchasers:.2%}")
+                k[5].metric("On-time %", f"{row.on_time / row.orders:.2%}")
         st.caption("Repeat rate = buyers with ≥2 delivered orders divided by distinct buyers in this exact selection. Margin includes allocated night fixed costs. Gross GMV is before refunds. Experiment-group views are descriptive.")
-    st.caption("Network overview · entire pilot")
+    heading("Across the night network", "All cities · all eight pilot weeks · independent of the filters above")
     series = night_weeks(D["hourly_week"], D["weekly"])
     highlights(night, kpis, series, money)
     with st.container(key="overview-charts"):
@@ -190,15 +222,11 @@ with overview:
 
         st.caption(f"{sb.break_even_achieved.sum():,} of {len(sb):,} store-nights covered fixed costs.")
     with right, st.container(key="decision"):
-        st.markdown("#### Where to invest next")
-        closest = D["city_be"].nsmallest(1, "required_volume_improvement_pct").iloc[0]
-        st.write(f"**Test {closest.city} first.** At current margins, it needs "
-                 f"{closest.required_additional_orders:,.0f} more orders to break even over the pilot period.")
-        st.divider()
-        st.write(f"**Hold off on wider free delivery.** Night orders rose by "
-                 f"{kpis['night_order_lift_pct']:.3f}%, but variable contribution across day and night "
-                 f"fell by {money(-kpis['variable_contribution_effect_per_assigned'], 2)} per assigned customer.")
-        st.caption("See Experiment for the randomized comparison and Scenarios to test cost changes.")
+        st.markdown("#### Evidence & next steps")
+        st.write("Explore the randomized offer results in **Experiment**, or test cost and demand assumptions in **Scenarios**.")
+        st.link_button("Read the final report", "https://github.com/KAISTACK07/ZIPPTO---night-owl/blob/main/reports/Zippto_Night_Owl_Final_Report.pdf", icon=":material/description:", width="stretch")
+        st.link_button("View the CFO memo", "https://github.com/KAISTACK07/ZIPPTO---night-owl/blob/main/reports/Zippto_Night_Owl_CFO_Memo.pdf", icon=":material/business_center:", width="stretch")
+        st.link_button("Review indexed SQL evidence", "https://github.com/KAISTACK07/ZIPPTO---night-owl/blob/main/reports/Zippto_Night_Owl_SQL_Evidence.pdf", icon=":material/database:", width="stretch")
     st.caption(f"Night metrics cover the launch period shown above. Across all 16 weeks, Zippto delivered {kpis['delivered_orders']:,} orders.")
     with st.expander("Compare day and night economics across all 16 weeks"):
         f = D["finance"].copy()
@@ -222,6 +250,17 @@ with overview:
     st.caption("Weekly totals include day and night orders. Night fixed store costs follow the enabled store-night calendar.")
 
 with experiment_tab:
+    heading("Free delivery experiment", "The offer increased night orders but reduced contribution. The randomized comparison includes every assigned customer, even those who placed no orders.")
+    with st.container(key="experiment-headlines"):
+        e1, e2, e3, e4 = st.columns(4)
+        e1.metric("Night orders per assigned user", f"{exp['groups'][0]['night_orders_per_assigned']:.3f} → {exp['groups'][1]['night_orders_per_assigned']:.3f}")
+        with e2, st.container(key="experiment-volume"):
+            st.metric("Night-order lift", f"{exp['relative_lift']:.3%}")
+        with e3, st.container(key="experiment-loss"):
+            st.metric("Variable contribution effect / user", money(exp["combined_variable_contribution_per_assigned_effect"], 2))
+        e4.metric("Assigned users", f"{sum(g['assigned_users'] for g in exp['groups']):,}")
+    st.caption(f"95% bootstrap intervals per assigned customer · Night orders {effect_ci[0]:+.3f} to {effect_ci[1]:+.3f} · Combined variable contribution {money(var['ci95'][0],2)} to {money(var['ci95'][1],2)} · Sample ratio check p = {exp['sample_ratio']['p_value']:.3f}")
+    st.info("Recommendation: keep the current delivery fee. Test a more targeted offer using incremental contribution per assigned customer as the financial outcome.")
     st.subheader("Conversion and basket-value inference")
     secondary = D["secondary"].copy()
     secondary["Metric"] = secondary.scope + " · " + secondary.metric.map({"Conversion":"Conversion (%)","AOV":"AOV (INR)"})
@@ -230,17 +269,10 @@ with experiment_tab:
                  .rename(columns={"control":"Control","free_delivery":"Free delivery","difference":"Difference","p_value":"Two-sided p"})
                  .style.format({"Control":"{:.3f}","Free delivery":"{:.3f}","Difference":"{:+.3f}","Two-sided p":"{:.4g}"}), hide_index=True)
     st.caption("Customer-level normal approximation, 95% intervals. Conversion uses all assigned customers. AOV is the ratio of gross GMV to delivered orders, with customer-clustered ratio linearization including zero-order customers. Conversion differences are percentage points. Secondary outcomes are exploratory, without multiplicity adjustment.")
-    heading("Free delivery experiment", "The offer increased night orders but reduced contribution. The randomized comparison includes every assigned customer, even those who placed no orders.")
-    e1, e2, e3, e4 = st.columns(4)
-    e1.metric("Night orders per assigned user", f"{exp['groups'][0]['night_orders_per_assigned']:.3f} → {exp['groups'][1]['night_orders_per_assigned']:.3f}")
-    e2.metric("Night-order lift", f"{exp['relative_lift']:.3%}")
-    e3.metric("Variable contribution effect / user", money(exp["combined_variable_contribution_per_assigned_effect"], 2))
-    e4.metric("Assigned users", f"{sum(g['assigned_users'] for g in exp['groups']):,}")
-    st.caption(f"95% bootstrap intervals per assigned customer · Night orders {effect_ci[0]:+.3f} to {effect_ci[1]:+.3f} · Combined variable contribution {money(var['ci95'][0],2)} to {money(var['ci95'][1],2)} · Sample ratio check p = {exp['sample_ratio']['p_value']:.3f}")
     groups = pd.DataFrame(exp["groups"])
     groups = groups.rename(columns={"group": "arm", "night_orders_per_assigned": "Night orders / user", "day_orders_per_assigned": "Day orders / user", "variable_contribution_per_assigned": "Variable contribution / user"})
     selected = st.selectbox("Experiment outcome", ["Night orders / user", "Day orders / user", "Variable contribution / user"])
-    fig = px.bar(groups, x="arm", y=selected, color="arm", color_discrete_map={"control": COLORS["blue"], "free_delivery": COLORS["teal"]}, text_auto=".2f", title=f"{selected}: control vs free delivery")
+    fig = px.bar(groups, x="arm", y=selected, color="arm", color_discrete_map={"control": COLORS["blue"], "free_delivery": COLORS["red"]}, text_auto=".2f", title=f"{selected}: control vs free delivery")
     chart(fig, 310)
     st.markdown("**Interpretation:** The night-order effect is positive, while variable contribution per assigned user falls. Common fixed store cost is not incremental treatment cost. The unadjusted assigned-customer ITT is primary; CUPED and city results below are sensitivity/exploratory views.")
     c1, c2 = st.columns(2)

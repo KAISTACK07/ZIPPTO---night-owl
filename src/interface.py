@@ -54,7 +54,7 @@ def stylesheet():
 def header():
     st.html(stylesheet())
     with st.container(horizontal=True, vertical_alignment="center", key="masthead"):
-        st.html(f'<div class="identity"><b>zippto</b><span>{icon("moon")}Night Owl</span></div>')
+        st.html(f'<div class="identity"><b>zippto</b><span>Night Owl<small>Live demo</small></span></div>')
         ask = st.popover("Ask Night Owl", icon=":material/auto_awesome:", type="primary", key="ask")
         export = st.popover("Export", icon=":material/download:", key="export")
     return ask, export
@@ -64,8 +64,25 @@ def banner(period, cities, stores):
     st.html(f"""<section class="sky">
         <div class="kicker">{icon("moon")} NIGHT DELIVERY &nbsp; / &nbsp; 12–4 AM IST</div>
         <h1>Night shift overview</h1>
+        <p class="hero-lead">Demand, delivery economics and the path to break-even.</p>
         <div class="scope"><span>{icon("calendar")}{escape(period)}</span>
         <span>{icon("pin")}{cities} cities · {stores} stores</span></div>
+    </section>""")
+
+
+def recommendation(closest, kpis, money):
+    """Show the network-wide recommendation before the interactive filters."""
+    st.html(f"""<section class="verdict" aria-label="Network-wide pilot recommendation">
+        <div class="verdict-copy">
+          <span class="verdict-kicker">PILOT DECISION <span>· ENTIRE NETWORK</span></span>
+          <h2>Optimize the pilot. Test {escape(str(closest.city))} first.</h2>
+          <p>Keep existing delivery fees and trial targeted improvements in the city closest to break-even.</p>
+        </div>
+        <div class="verdict-facts">
+          <div><b class="negative">{escape(money(kpis["night_contribution"]))}</b><span>Night contribution</span></div>
+          <div><b class="target">+{closest.required_additional_orders:,.0f}</b><span>{escape(str(closest.city))} orders to break even</span></div>
+          <div><b class="negative">{escape(money(kpis["variable_contribution_effect_per_assigned"], 2))}</b><span>Offer effect / assigned customer</span></div>
+        </div>
     </section>""")
 
 

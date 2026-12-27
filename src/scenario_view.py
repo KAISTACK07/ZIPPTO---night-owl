@@ -42,7 +42,8 @@ def render_simulator(frame, chart, money, colors):
     observed, scenario = calculate(baseline), calculate(baseline, inputs)
     status_message = f"{city} · {scenario['status']} · {money(scenario['contribution_margin'])} contribution"
     if scenario["status"] == "Loss-making":
-        st.warning(status_message)
+        with st.container(key="scenario-loss-status"):
+            st.warning(status_message)
     elif scenario["status"] == "Profitable":
         st.success(status_message)
     else:
@@ -62,7 +63,12 @@ def render_simulator(frame, chart, money, colors):
         if current is not None and base is not None and round(current - base, decimals):
             sign = "+" if current > base else "-"
             delta = sign + _fmt(abs(current - base), money, decimals, currency)
-        column.metric(name, _fmt(current, money, decimals, currency), delta=delta, delta_color="off" if key in {"orders", "fixed_cost", "net_gmv"} else "normal")
+        tone = "neutral"
+        if key in {"contribution_margin", "contribution_per_order"} and current is not None:
+            tone = "loss" if current < 0 else "gain" if current > 0 else "neutral"
+        with column, st.container(key=f"scenario-metric-{key}-{tone}"):
+            st.metric(name, _fmt(current, money, decimals, currency), delta=delta,
+                      delta_color="off" if key in {"orders", "fixed_cost", "net_gmv"} else "normal")
     st.caption("Changes are relative to observed results. Net GMV deducts refunds. The contribution formula excludes refunds.")
 
     if scenario["orders"] == 0:

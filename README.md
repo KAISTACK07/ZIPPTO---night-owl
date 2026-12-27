@@ -1,7 +1,7 @@
 <div align="center">
   <img src="docs/screenshots/hero.svg" alt="Zippto Night Owl: midnight delivery economics and AI-powered decision support" width="100%">
   <br/><br/>
-  <a href="https://zippto-night-owl-kaistack07.streamlit.app/"><strong>🚀 Live Dashboard</strong></a>
+  <a href="https://zippto-night-owl-kaistack07.streamlit.app/"><strong>Zippto Night Owl | Live Demo</strong></a>
   &nbsp; · &nbsp;
   <a href="reports/Zippto_Night_Owl_Final_Report.pdf"><strong>📄 Final Report</strong></a>
   &nbsp; · &nbsp;
@@ -37,7 +37,7 @@ The eight-week pilot generated **29,343 night orders**, but earned **−₹6.32 
 <p align="center">
   <a href="https://zippto-night-owl-kaistack07.streamlit.app/"><img src="docs/screenshots/overview.jpg" alt="Live Night Owl dashboard overview with six pilot KPIs and combined filters" width="100%"></a>
 </p>
-<p align="center"><em>Overview · Combined city, week, hour-band, experiment-group and store filters</em></p>
+<p align="center"><em>Overview · Pilot recommendation, combined city, week, hour-band, experiment-group and store filters, with midnight–4 AM selected by default</em></p>
 
 <table>
   <tr>
@@ -194,7 +194,7 @@ Select this repository, branch `main`, entry point `app.py`, Python 3.12 in [Str
 
 - **Night:** 00:00 inclusive to 04:00 exclusive, Asia/Kolkata. Launch: 28 September 2026.
 - **Revenue:** `0.22 * (GMV - discount) + delivery_fee`. Contribution subtracts hourly rider and packaging costs and fixed night-store costs, including zero-order nights. Refunds adjust net GMV separately; they are excluded from the supplied contribution formula.
-- **KPI slices:** exact distinct and repeat buyers in the selected slice; gross GMV before refunds. Slices below 20 buyers are suppressed. Experiment group slices are descriptive, not randomized causal estimates.
+- **KPI slices:** exact distinct and repeat buyers in the selected slice; gross GMV before refunds. The initial view and Reset filters show all cities and all eight launch weeks, midnight–4 AM IST, across all customers. Select a city for store-level results. Slices below 20 buyers are suppressed. Experiment group slices are descriptive, not randomized causal estimates.
 - **Experiment:** ITT retains customers with zero orders. Primary effects are unadjusted; city and matched-window novelty sensitivities are exploratory, without multiplicity adjustment. Common fixed store costs are not incremental treatment costs.
 - **Scenario:** volume, AOV, rider and fixed costs vary independently. AOV scales GMV, discounts, refunds and goods revenue proportionally; delivery fees and packaging per order remain constant. No elasticity or demand forecast is inferred. The original 108-row scenario grid is retained.
 - **Responsible AI:** the four-feature repeat model's held-out ROC AUC is approximately 0.495. It is not deployed for individualized decisions; cohort-level rates are more appropriate. Subgroup errors, calibration and SHAP are documented, not a demographic fairness conclusion.
