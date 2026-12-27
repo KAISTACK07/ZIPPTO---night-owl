@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="370" viewBox="0 0 1280 370" role="img" aria-labelledby="title desc">
+  <title id="title">Zippto Night Owl</title>
+  <desc id="desc">Midnight delivery economics, AI-assisted analytics and evidence-led decisions.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#21143e"/><stop offset="1" stop-color="#4825a8"/></linearGradient>
+    <linearGradient id="glow" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#9363ff" stop-opacity=".50"/><stop offset="1" stop-color="#9363ff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="1280" height="370" rx="24" fill="url(#sky)"/>
+  <circle cx="1075" cy="115" r="143" fill="#5a38b3" opacity=".40"/>
+  <circle cx="1075" cy="115" r="101" fill="#7040e8" opacity=".70"/>
+  <circle cx="1070" cy="116" r="68" fill="#e9e1ff"/>
+  <circle cx="1097" cy="89" r="63" fill="#6740d1"/>
+  <g fill="#d9c7ff" opacity=".85"><circle cx="937" cy="65" r="3"/><circle cx="1204" cy="74" r="3"/><circle cx="1184" cy="164" r="2"/><circle cx="915" cy="147" r="2"/></g>
+  <g fill="#35205e"><rect x="872" y="218" width="58" height="152"/><rect x="934" y="189" width="87" height="181"/><rect x="1028" y="252" width="60" height="118"/><rect x="1094" y="178" width="86" height="192"/><rect x="1186" y="221" width="94" height="149"/></g>
+  <g fill="#9472ff" opacity=".8">
+    <path d="M885 234h10v12h-10zm22 0h10v12h-10zm-22 25h10v12h-10zm22 0h10v12h-10zm45-53h12v13h-12zm24 0h12v13h-12zm24 0h12v13h-12zM952 233h12v13h-12zm24 0h12v13h-12zm24 0h12v13h-12zm-48 26h12v13h-12zm24 0h12v13h-12zm24 0h12v13h-12zm41 10h12v13h-12zm23 0h12v13h-12zm48-74h12v13h-12zm25 0h12v13h-12zm25 0h12v13h-12zm-50 27h12v13h-12zm25 0h12v13h-12zm25 0h12v13h-12zm-50 27h12v13h-12zm25 0h12v13h-12zm25 0h12v13h-12zm42-10h12v13h-12zm25 0h12v13h-12zm25 0h12v13h-12z"/>
+  </g>
+  <path d="M856 286h424v84H856z" fill="url(#glow)" opacity=".5"/>
+  <g font-family="Arial,Helvetica,sans-serif">
+    <text x="55" y="63" fill="#d7c6ff" font-size="20" font-weight="700" letter-spacing="4">INDIA AI OPEN 2026 · ROUND 2</text>
+    <text x="53" y="146" fill="#ffffff" font-size="69" font-weight="800">zippto<tspan fill="#b79aff">.</tspan> Night Owl</text>
+    <text x="56" y="191" fill="#e3d7ff" font-size="27">Midnight delivery economics &amp; AI-powered decision support</text>
+    <rect x="55" y="234" width="755" height="92" rx="16" fill="#ffffff" opacity=".10"/>
+    <path d="M302 246v66M555 246v66" stroke="#cbb9ff" opacity=".35"/>
+    <text x="74" y="276" fill="#ffffff" font-size="34" font-weight="800">316,981</text><text x="74" y="302" fill="#d8caff" font-size="15" font-weight="700">CLEANED DELIVERIES</text>
+    <text x="322" y="276" fill="#ffffff" font-size="34" font-weight="800">42,000</text><text x="322" y="302" fill="#d8caff" font-size="15" font-weight="700">RANDOMIZED CUSTOMERS</text>
+    <text x="575" y="276" fill="#b6f3da" font-size="34" font-weight="800">12/12</text><text x="575" y="302" fill="#d8caff" font-size="15" font-weight="700">SQL–PANDAS CHECKS</text>
+  </g>
+</svg>

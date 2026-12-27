@@ -1,88 +1,226 @@
-# Zippto Night Owl | Midnight delivery economics
+<div align="center">
+  <img src="docs/screenshots/hero.svg" alt="Zippto Night Owl: midnight delivery economics and AI-powered decision support" width="100%">
+  <br/><br/>
+  <a href="https://zippto-night-owl-kaistack07.streamlit.app/"><strong>🚀 Live Dashboard</strong></a>
+  &nbsp; · &nbsp;
+  <a href="reports/Zippto_Night_Owl_Final_Report.pdf"><strong>📄 Final Report</strong></a>
+  &nbsp; · &nbsp;
+  <a href="reports/Zippto_Night_Owl_SQL_Evidence.pdf"><strong>🗃️ SQL Evidence</strong></a>
+  <br/><br/>
+  <strong>Python 3.12</strong> · SQLite · Pandas · Streamlit · Plotly · Responsible AI
+</div>
 
-**[Open the live dashboard](https://zippto-night-owl-kaistack07.streamlit.app/)** · Public access · No API key required
+> **India AI Open 2026 | Data Analyst – Build | Solo project**  
+> Can a quick-commerce business sustainably operate from midnight to 4 AM, and does free delivery help the economics or simply buy more orders?
 
-The Overview includes a pilot KPI explorer with city, store, ISO week, local hour band and experiment group. Each published slice has its own distinct-buyer and repeat-buyer counts. Select All to cover the full period for a dimension. The figures use delivered orders after launch, gross GMV before refunds and contribution after allocated night costs. Slices below 20 buyers are omitted. The Experiment tab includes customer-level conversion inference and ratio-linearized AOV inference with 95% intervals and two-sided p-values. The pipeline generates these aggregate tables from local inputs.
+## The answer in 30 seconds
 
-**Should Zippto expand midnight delivery?** The first eight weeks brought 29,343 night orders and a ₹6.32 lakh contribution loss. Bengaluru was closest to break-even, needing 361 more orders at the observed city economics. Free delivery increased night orders per assigned customer by 14.855% while reducing day and night variable contribution by ₹7.47 per assigned customer.
+**Continue the existing pilot selectively. Test Bengaluru first; don't expand the free-delivery waiver across the network.**
 
-**Recommendation** — Keep the pilot focused on existing stores. Test Bengaluru first and hold off on a wider fee waiver.
+The eight-week pilot generated **29,343 night orders**, but earned **−₹6.32 lakh** after fixed night-store costs. The randomized fee-waiver experiment increased night-order frequency while reducing total variable contribution per assigned customer.
 
-[Business answers and SQL](reports/business_answers.md) · [Methods](docs/methodology.md) · [Experiment results](outputs/experiment_summary.json) · [Model card](reports/night_repeat/MODEL_CARD.md)
+| Pilot metric | Result |
+|---|---:|
+| Delivered orders, all 16 weeks | 316,981 |
+| Delivered orders, pilot period | 173,726 |
+| Night orders / share | 29,343 / 16.89% |
+| Night contribution per order | −₹21.52 |
+| Day contribution per order, since launch | +₹97.17 |
+| Free-delivery night-order lift | +14.855% |
+| Variable contribution effect / assigned customer | −₹7.47 |
+| Bengaluru volume gap to break even | +361 orders / +3.6% |
 
-## Final submission report
+**[Explore the decision live →](https://zippto-night-owl-kaistack07.streamlit.app/)** — no account, dataset or API key required.
 
-**[Complete Round 2 report (PDF)](reports/Zippto_Night_Owl_Final_Report.pdf)** — executive report, one-page CFO decision memo and indexed SQL appendix in one document with navigable PDF bookmarks.
+## Product preview
 
-- [Executive report (PDF)](reports/Zippto_Night_Owl_Executive_Report.pdf)
-- [CFO decision memo (PDF)](reports/Zippto_Night_Owl_CFO_Memo.pdf)
-- [Indexed SQL evidence (PDF)](reports/Zippto_Night_Owl_SQL_Evidence.pdf) · [Text version and exact queries](reports/sql_evidence.md)
-- [All 12 SQL queries](sql/answers.sql) · [SQL–Pandas reconciliation (12/12 PASS)](outputs/sql_pandas_reconciliation.csv)
-- [SQL index creation](run_pipeline.py#L43) · [AI usage and validation log](docs/ai_usage_log.md)
+<p align="center">
+  <a href="https://zippto-night-owl-kaistack07.streamlit.app/"><img src="docs/screenshots/overview.jpg" alt="Live Night Owl dashboard overview with six pilot KPIs and combined filters" width="100%"></a>
+</p>
+<p align="center"><em>Overview · Combined city, week, hour-band, experiment-group and store filters</em></p>
 
-All financial comparisons in the executive report use the post-launch window unless explicitly labeled otherwise. Daytime contribution per delivered order is ₹97.17 since launch (₹97.33 across all 16 weeks). Reports use the validated analytical snapshot `83faf25`; this documentation commit does not alter the underlying calculations.
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/experiment.jpg" alt="Free-delivery experiment with conversion and basket-value confidence intervals" width="100%"><br/>
+      <strong>Experiment</strong><br/>Randomized comparison, uncertainty, novelty and sensitivity.
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/cities.jpg" alt="City break-even chart and observed night volumes" width="100%"><br/>
+      <strong>Cities &amp; stores</strong><br/>See the gap between observed demand and break-even.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/scenarios.jpg" alt="Profitability simulator with volume, basket value, rider and fixed cost controls" width="100%"><br/>
+      <strong>Profitability simulator</strong><br/>Explore independent cost and volume levers.
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/responsible-ai.jpg" alt="Responsible AI evaluation showing a near-chance repeat-order model" width="100%"><br/>
+      <strong>Responsible AI</strong><br/>Model reliability, explanations, error gaps and limits.
+    </td>
+  </tr>
+</table>
 
-## Run the dashboard from a clean checkout
+<details>
+<summary><strong>View Ask Night Owl interface</strong></summary>
+<br/>
+<img src="docs/screenshots/assistant.jpg" alt="Ask Night Owl panel showing supported business questions" width="100%">
+<br/>
+<em>Ask about the pilot, city economics, the experiment, a scenario or model reliability. The public demo answers from reviewed aggregates via local topic matching.</em>
+</details>
 
-Use Python 3.12 in a fresh environment. The repository includes the aggregate results. No private datasets, trained models or API keys are needed for the demo.
+*Screenshots captured from the actual deployed dashboard on 27 December 2026. All analytical figures use the validated release `83faf25`.*
 
-```sh
+## What makes this project useful?
+
+| Capability | What it delivers |
+|---|---|
+| **Reproducible analytics** | Canonical IST timestamps, city normalization, event deduplication, refund-parent matching and cost reconciliation. |
+| **Indexed SQL** | 12 numbered business queries, five explicit database indexes, analytical views, exact answers and independent Pandas parity checks. |
+| **Unit economics** | Revenue, hourly rider cost, packaging, fixed store-night costs, city/store profitability and the volume needed to break even. |
+| **Experimentation** | Assigned-customer intent-to-treat (ITT), randomization checks, conversion, AOV, order-frequency and contribution inference, 95% intervals, exploratory CUPED/novelty/city sensitivity. |
+| **Interactive dashboard** | Six KPIs—orders, gross GMV, AOV, margin/order, repeat and on-time—with city, week, hour-band, experiment group and store drill-down. |
+| **Decision simulation** | Four independent levers, contribution waterfall, break-even thresholds and a volume/AOV sensitivity heatmap. |
+| **AI-assisted decision support** | Local, evidence-grounded question answering; optional constrained LLM topic routing, labeled fallback and offline model review. |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["Authorized source files<br/>orders · users · stores · cost inputs"] --> B["Normalize & validate<br/>IST · city · event IDs · refunds"]
+    B --> C["Economics pipeline<br/>order margin · nightly allocation"]
+    C --> D["Local SQLite<br/>5 indexes · 3 views · 12 SQL queries"]
+    C --> E["Independent Pandas<br/>experiments · cohorts · scenarios"]
+    D --> F["Reconciliation<br/>12/12 PASS"]
+    E --> F
+    F --> G["Reviewed aggregate outputs<br/>CSV / JSON"]
+    G --> H["Public Streamlit + Plotly<br/>7 analysis sections"]
+    G --> I["Ask Night Owl<br/>local routing / optional LLM"]
+    G --> J["Executive report<br/>CFO memo · SQL evidence"]
+```
+
+**Private inputs and customer-grain results stay local.** The deployed dashboard only reads reviewed aggregates; it does not require the SQLite database, trained model, raw data or secrets.
+
+## Round 2 report & evaluation evidence
+
+**[📄 Complete submission report (18-page PDF)](reports/Zippto_Night_Owl_Final_Report.pdf)**  
+Executive narrative, one-page CFO memo and indexed SQL appendix, combined with navigable PDF bookmarks.
+
+| Requirement | Evidence |
+|---|---|
+| **M1 — Data cleaning** | [Quality audit](docs/data_quality.md) · [Reconciliation](outputs/cleaning_reconciliation.csv) |
+| **M2 — Unit economics** | [Financial summary](outputs/financial_summary.csv) · [City break-even](outputs/city_break_even.csv) · [Store-night results](outputs/store_night_break_even.csv) |
+| **M3 — 12 SQL answers** | [SQL evidence PDF](reports/Zippto_Night_Owl_SQL_Evidence.pdf) · [Text evidence](reports/sql_evidence.md) · [SQL queries](sql/answers.sql) · [Index creation](run_pipeline.py#L43) · [12/12 validation](outputs/sql_pandas_reconciliation.csv) |
+| **M4 — A/B experiment** | [Experiment results](outputs/experiment_summary.json) · [Conversion & AOV tests](outputs/experiment_secondary.csv) · [Balance](outputs/experiment_balance.csv) · [Novelty](outputs/novelty_sensitivity.csv) |
+| **M5 — Dashboard** | [Public live application](https://zippto-night-owl-kaistack07.streamlit.app/) |
+| **M6 — CFO memo** | [One-page memo](reports/Zippto_Night_Owl_CFO_Memo.pdf) · [Executive report](reports/Zippto_Night_Owl_Executive_Report.pdf) |
+| **M7 — AI judgment** | [AI usage and validation log](docs/ai_usage_log.md) · [Model card](reports/night_repeat/MODEL_CARD.md) |
+
+All report financial comparisons use the launch period unless labeled otherwise. Daytime contribution is ₹97.17/order since launch (₹97.33 across all 16 weeks).
+
+## Try it in two minutes
+
+1. **Overview:** select the 00:00–04:00 hour band to view night metrics. Combine city, week and experiment group; select a city to enable store drill-down.
+2. **Experiment:** compare the +14.855% night-order lift with the −₹7.47 variable contribution/customer effect.
+3. **Cities & stores:** Bengaluru needs +3.6% volume versus Hyderabad's +105.0% at observed economics.
+4. **Scenarios:** raise volume by 25% to reduce the hypothetical loss to about ₹2.74 lakh. Then set AOV +5%, rider cost −10%, fixed cost −10% to see approximately +₹3.32 lakh contribution. Reset to return to the observed case.
+5. **Ask Night Owl:** try “Should we roll out free delivery?” The answer cites the aggregate evidence. Open **Responsible AI** to understand why the repeat model is not suitable for individual targeting.
+
+## Run locally
+
+**Python 3.12** is recommended. A clean checkout already contains the aggregate results.
+
+```bash
+git clone https://github.com/KAISTACK07/ZIPPTO---night-owl.git
+cd ZIPPTO---night-owl
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS / Linux: source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-### Two-minute walkthrough
+No API key or private data is needed to run the public demo locally.
 
-1. **Overview** — Check the eight-week contribution loss and the gap between revenue and cost per night order.
-2. **Free delivery experiment** — Compare the order lift with the change in contribution across 42,000 randomized customers.
-3. **City & store economics** — Select Bengaluru and compare its 3.6% volume gap with Hyderabad’s 105.0%.
-4. **Scenario explorer** — Select All cities and raise volume by 25%. The loss falls to about ₹2.74 lakh. Now increase basket value by 5% and reduce rider and fixed costs by 10% each. The hypothetical result moves to +₹3.32 lakh. Reset the controls to return to observed results.
-5. **Ask Night Owl** — Select “Can we trust the model?” and open **Responsible AI** to see why the model is unsuitable for individual offers.
+### Validation and regeneration
 
-### Deployment and validation
+```bash
+# Public tests: private supplied-data regression excluded
+python -m pytest -q --ignore=tests/test_dataset_regression.py
 
-On [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy), select `KAISTACK07/ZIPPTO---night-owl`, branch `main`, entry point `app.py` and Python 3.12. Leave secrets empty for the free public demo. Keep the reviewed CSV and JSON files under `outputs/` and the six evaluation tables under `reports/night_repeat/`.
+# With the authorized source inputs placed locally under data/
+python run_pipeline.py
+python -m pytest -q
+```
 
-Run the public checks with `python -m pytest -q --ignore=tests/test_dataset_regression.py`. The supplied-data regression requires the private inputs. The optional model tests require scikit-learn.
+The complete pipeline regenerates the SQLite database, views, indexes, 12 SQL answers, independent Pandas checks, dashboards' aggregates and experiment/finance outputs. It fails if the SQL-to-Pandas parity fails. Review changed aggregates before publishing.
 
-To regenerate results locally with authorized source files under `data/`, run `python run_pipeline.py`, then `python -m pytest -q`. Review aggregate changes before publishing. Keep private inputs, customer-level exports and SQLite files local.
+<details>
+<summary><strong>Optional offline model evaluation</strong></summary>
 
-## Dashboard
+After regenerating the pipeline with authorized inputs:
 
-The dashboard separates observed operating economics, randomized experiment estimates, descriptive city and store comparisons, and hypothetical scenarios. City and weekly filters affect their own views. Sidebar downloads always contain complete approved aggregate tables. The interactive simulator and the separate 108-row scenario grid illustrate assumptions without forecasting demand.
+```bash
+python -m pip install -r requirements-ml.txt
+python -m src.night_repeat
+python -m pytest -q
+```
 
-### Phase 7 — Ask Night Owl
+The public app loads the saved aggregate evaluation tables under `reports/night_repeat/` without scikit-learn. See the [evaluation report](reports/night_repeat/README.md) and [model card](reports/night_repeat/MODEL_CARD.md).
+</details>
 
-Expand **Ask Night Owl** above the dashboard tabs. Try “Why is Hyderabad losing money?” or “Explain my current scenario”. Answers cite the dashboard aggregates. Each question stands alone. The last five answers stay in session memory until cleared or the session ends. Historical scenario answers retain their original slider settings.
+<details>
+<summary><strong>Optional OpenAI integration (private deployments only)</strong></summary>
 
-Free mode matches keywords on the app server. For a private deployment with trusted users only, set both `NIGHT_OWL_ENABLE_OPENAI=1` and `OPENAI_API_KEY` on the server before launch. The default model is `gpt-4.1-mini`, configurable with `OPENAI_MODEL`. Enable the OpenAI toggle for the session. Each submitted question in online mode sends the question and topic names to the Responses API with storage disabled. Avoid sensitive text. API usage may incur charges. Keep the key server-side.
+By default the assistant uses a local keyword/topic matcher, not a live model. To enable the optional OpenAI route, set server-side environment variables:
 
-The model selects supported topics using a constrained JSON schema. Python builds the answer and citations from local aggregates. The assistant has no access to SQL execution or individual scores. If the service fails, the panel labels the local fallback. Topic selection can misinterpret questions, so check the displayed topic and source. For hypothetical changes, set the sliders in Scenario explorer first.
+```text
+NIGHT_OWL_ENABLE_OPENAI=1
+OPENAI_API_KEY=<your private key>
+OPENAI_MODEL=gpt-4.1-mini
+```
 
-### Phase 7B — Responsible AI
+Enable the OpenAI toggle in the session. The model selects an approved topic from a constrained JSON schema; Python generates the answer and citations from local aggregates. The model cannot execute SQL or access individual scores. Requests pass the question and topic names to the Responses API with storage disabled; avoid sensitive text. API usage may incur charges. Failure or an invalid topic produces a labeled local fallback. Each question is independent and up to five answers remain in session memory until cleared; historical scenario answers retain their original slider settings. Check the displayed topic and source because routing may misinterpret a question. Keep keys server-side.
+</details>
 
-Open **Responsible AI** for the held-out model comparison, calibration, linear SHAP explanations, subgroup error intervals and offline monitoring. Ask Night Owl supports questions about model reliability, fairness and SHAP. These views use aggregate files in `reports/night_repeat/` and run without scikit-learn or API credentials. See the [model card](reports/night_repeat/MODEL_CARD.md) for intended use, review criteria and regeneration instructions.
+<details>
+<summary><strong>Deploy on Streamlit Community Cloud</strong></summary>
 
-## Definitions
+Select this repository, branch `main`, entry point `app.py`, Python 3.12 in [Streamlit Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy). Leave secrets empty for the free public demo. Keep reviewed CSV and JSON outputs and evaluation tables available. Do not upload raw or customer-level data.
+</details>
 
-Night is 00:00 inclusive through 04:00 exclusive in Asia/Kolkata. Launch is 2026-09-28 00:00 IST. Revenue is `0.22 * (GMV - discount) + delivery_fee`. Contribution is revenue minus hour-specific rider cost, packaging, and fixed night-store cost. Refund events remain separately keyed and are used in refund-adjusted GMV and refund rates; the supplied contribution formula is kept separate from refund-adjusted GMV.
+## Definitions & guardrails
 
-Cleaning normalizes source timestamps and city aliases before event deduplication. Duplicate event IDs must agree on canonical transaction attributes or the pipeline raises. Experiment inference uses assigned customers as the unit and includes zero-order customers.
+- **Night:** 00:00 inclusive to 04:00 exclusive, Asia/Kolkata. Launch: 28 September 2026.
+- **Revenue:** `0.22 * (GMV - discount) + delivery_fee`. Contribution subtracts hourly rider and packaging costs and fixed night-store costs, including zero-order nights. Refunds adjust net GMV separately; they are excluded from the supplied contribution formula.
+- **KPI slices:** exact distinct and repeat buyers in the selected slice; gross GMV before refunds. Slices below 20 buyers are suppressed. Experiment group slices are descriptive, not randomized causal estimates.
+- **Experiment:** ITT retains customers with zero orders. Primary effects are unadjusted; city and matched-window novelty sensitivities are exploratory, without multiplicity adjustment. Common fixed store costs are not incremental treatment costs.
+- **Scenario:** volume, AOV, rider and fixed costs vary independently. AOV scales GMV, discounts, refunds and goods revenue proportionally; delivery fees and packaging per order remain constant. No elasticity or demand forecast is inferred. The original 108-row scenario grid is retained.
+- **Responsible AI:** the four-feature repeat model's held-out ROC AUC is approximately 0.495. It is not deployed for individualized decisions; cohort-level rates are more appropriate. Subgroup errors, calibration and SHAP are documented, not a demographic fairness conclusion.
+- **AI judgment:** independent checks caught additional logical duplicates and incorrect daytime allocation of night fixed cost. Both were corrected and tested. See the [AI log](docs/ai_usage_log.md).
 
-## Structure
+## Repository map
 
-`src/` contains cleaning, finance, experiment, retention, metrics, database, and validation modules. `sql/` contains reproducible SQLite views and question queries. `tests/` contains unit and dataset regression checks. `docs/` records definitions, quality decisions, and AI use. Reviewed aggregate outputs under `outputs/` are published; customer-level exports, the cleaning audit, and SQLite remain local and ignored.
+```text
+app.py                  Streamlit application
+run_pipeline.py         End-to-end analytical pipeline
+src/                    Cleaning, economics, experiments, metrics,
+                        validation, scenarios, assistant and model evaluation
+sql/                    Numbered queries and analytical views
+outputs/                Reviewed aggregate CSV/JSON evidence
+reports/                Final report, CFO memo, SQL appendix and model card
+docs/                   Methodology, data quality, definitions, AI log
+docs/screenshots/       Actual application screenshots and banner
+assets/                 Dashboard design assets
+tests/                  Unit and supplied-data regression tests
+```
 
-## Status and limitations
+[Methodology](docs/methodology.md) · [Data dictionary](docs/data_dictionary.md) · [Assumptions](docs/assumptions.md) · [Business answers](reports/business_answers.md)
 
-Cleaning reconciliation, all-12-question SQL/Pandas parity, experiment robustness, retention cohorts/features, store-night financial outputs, and an aggregate Streamlit/Plotly dashboard are implemented. The pipeline writes a pre-treatment balance summary and Love plot, matched-window novelty sensitivity table/plot, CUPED comparison, assignment integrity, city heterogeneity, fixed-cost reconciliation, city/store break-even gaps, and independent-input financial scenarios. Pipeline parity fails fast. Run tests and pipeline using the commands above. An optional offline repeat-order evaluation is described below. The app has no model-serving or GenAI dependency.
+---
 
-### Interactive profitability simulator
-
-Open **Scenario explorer** to select the entire operation or a single city and adjust night order volume, AOV, rider cost per order and fixed operating costs using independent percentage changes. Reset restores the observed inputs. The simulator provides an observed/scenario comparison, contribution waterfall, required break-even volume, one-lever break-even thresholds, a volume/AOV sensitivity heatmap and city comparisons at the same settings. The original saved grid remains available below it.
-
-The simulator loads only `outputs/night_scenario_baseline.csv` (city-level totals produced by the pipeline). It can run with reviewed aggregate outputs and no raw data. AOV scales gross GMV, discounts, refund amounts and goods revenue per order proportionally; delivery fees and packaging per order are held constant. Net GMV is refund-adjusted gross GMV. Refunds remain separate from the supplied contribution definition. Volume changes keep the city mix and per-order economics unchanged at the selected inputs. The tool is hypothetical and assumes no demand or price elasticity.
-
-### Optional repeat-order evaluation
-
-After running the pipeline with private inputs, install the extra dependency with `python -m pip install -r requirements-ml.txt` and run `python -m src.night_repeat`. Run `python -m pytest -q` with this dependency installed to include the model tests. The [evaluation report](reports/night_repeat/README.md) compares two logistic models with the historical return rate. The final ranking performance was near chance. The dashboard uses no customer scores.
+<div align="center">
+  <strong>Lakshay Saini</strong> · B.E. Information Technology, UIET Panjab University<br/>
+  <a href="https://github.com/KAISTACK07">GitHub</a> · <a href="https://linkedin.com/in/lakshay-saini-4b7533285">LinkedIn</a>
+</div>
