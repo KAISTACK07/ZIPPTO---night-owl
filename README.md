@@ -70,7 +70,7 @@ The eight-week pilot generated **29,343 night orders**, but earned **−₹6.32 
 <em>Ask about the pilot, city economics, the experiment, a scenario or model reliability. The public demo answers from reviewed aggregates via local topic matching.</em>
 </details>
 
-*Screenshots captured from the actual deployed dashboard on 27 December 2026 after the interface refinement in `a986282`. All analytical figures use the validated release `83faf25`.*
+*Screenshots captured from the actual deployed dashboard on 27 December 2026 after the header refinement in `3ba4547`. All analytical figures use the validated release `83faf25`.*
 
 ## What makes this project useful?
 
