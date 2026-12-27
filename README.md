@@ -2,6 +2,8 @@
 
 **[Open the live dashboard](https://zippto-night-owl-kaistack07.streamlit.app/)** · Public access · No API key required
 
+The Overview includes a pilot KPI explorer with city, store, ISO week, local hour band and experiment group. Each published slice has its own distinct-buyer and repeat-buyer counts. Select All to cover the full period for a dimension. The figures use delivered orders after launch, gross GMV before refunds and contribution after allocated night costs. Slices below 20 buyers are omitted. The Experiment tab includes customer-level conversion inference and ratio-linearized AOV inference with 95% intervals and two-sided p-values. The pipeline generates these aggregate tables from local inputs.
+
 **Should Zippto expand midnight delivery?** The first eight weeks brought 29,343 night orders and a ₹6.32 lakh contribution loss. Bengaluru was closest to break-even, needing 361 more orders at the observed city economics. Free delivery increased night orders per assigned customer by 14.855% while reducing day and night variable contribution by ₹7.47 per assigned customer.
 
 **Recommendation** — Keep the pilot focused on existing stores. Test Bengaluru first and hold off on a wider fee waiver.

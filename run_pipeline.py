@@ -16,6 +16,7 @@ from src.experiment_robustness import pre_treatment_balance, save_love_plot, nov
 from src.finance import city_break_even, financial_sensitivity
 from src.recommendation import append_business_recommendation
 from src.scenario import scenario_baselines
+from src.pilot_metrics import kpi_slices, secondary_outcomes
 
 
 def main():
@@ -45,6 +46,8 @@ def main():
     parity=validate_sql_pandas(db,ROOT/"sql"/"answers.sql",out/"answers.csv",data["orders"],econ,refunds,data["experiment_assignment"],data["stores"],calendar,out/"sql_pandas_reconciliation.csv")
     (out/"cleaning_audit.json").write_text(json.dumps(audit,indent=2),encoding="utf-8")
     experiment=analyze_experiment(data["experiment_assignment"],econ,econ,refunds)
+    kpi_slices(econ,data["experiment_assignment"]).to_csv(out/"pilot_kpis.csv",index=False)
+    secondary_outcomes(econ,data["experiment_assignment"]).to_csv(out/"experiment_secondary.csv",index=False)
     (out/"experiment_summary.json").write_text(json.dumps(experiment,indent=2),encoding="utf-8")
     balance,balance_features=pre_treatment_balance(data["customers"],data["experiment_assignment"],econ,refunds,data["orders"])
     balance.to_csv(out/"experiment_balance.csv",index=False)

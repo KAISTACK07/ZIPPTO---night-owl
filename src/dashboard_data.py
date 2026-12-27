@@ -10,6 +10,7 @@ import pandas as pd
 
 
 AGGREGATE_CSV_FILES = frozenset({
+    "pilot_kpis.csv", "experiment_secondary.csv",
     "answers.csv", "city_break_even.csv", "city_daypart_metrics.csv", "city_profitability.csv",
     "cleaning_reconciliation.csv", "experiment_balance.csv", "experiment_city_heterogeneity.csv",
     "experiment_cuped_sensitivity.csv", "financial_sensitivity.csv", "financial_summary.csv", "night_scenario_baseline.csv",

@@ -30,6 +30,8 @@ cost_rider_by_hour.csv
 # Generated analytical outputs
 outputs/*
 !outputs/answers.csv
+!outputs/pilot_kpis.csv
+!outputs/experiment_secondary.csv
 !outputs/assignment_integrity.json
 !outputs/city_break_even.csv
 !outputs/city_daypart_metrics.csv

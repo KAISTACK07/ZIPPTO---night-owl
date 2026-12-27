@@ -4,4 +4,4 @@ scipy>=1.10
 pytest>=7.0
 matplotlib>=3.7
 plotly>=6,<8
-streamlit>=1.50,<2
+streamlit>=1.65,<2

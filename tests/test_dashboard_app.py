@@ -31,7 +31,7 @@ def test_assistant_and_responsible_ai_interactions(monkeypatch):
 
     click("Can we trust the model?")
     assert "0.4949" in app.session_state["owl_history"][0][2][0][1]
-    app.radio[0].set_value("Night activity").run()
+    next(w for w in app.radio if w.label == "Compare groups by").set_value("Night activity").run()
     assert any("3.40 percentage points" in item.value for item in app.markdown)
     next(w for w in app.selectbox if w.label == "Explain a feature").select("night_recency_days").run()
     assert any("-0.0213" in item.value for item in app.markdown)
@@ -52,15 +52,18 @@ def test_dashboard_renders_all_sections_without_runtime_exceptions():
     assert not app.exception, [error.message for error in app.exception]
     assert [tab.label for tab in app.tabs] == [
         "Overview",
-        "Free delivery experiment",
-        "City & store economics",
-        "Operations & retention",
-        "Scenario explorer",
+        "Experiment",
+        "Cities & stores",
+        "Operations",
+        "Scenarios",
         "Data quality",
         "Responsible AI",
     ]
-    assert any(metric.label == "Night order share (since launch)" and metric.value == "16.89%" for metric in app.metric)
+    assert any(metric.label == "Night order share" and metric.value == "16.89%" for metric in app.metric)
     assert any(metric.label == "SQL / Pandas questions" and metric.value == "12 / 12 pass" for metric in app.metric)
+    next(w for w in app.selectbox if w.label == "Hour band (IST)").select("Night").run()
+    assert next(m.value for m in app.metric if m.label == "Delivered orders in selection") == "29,343"
+    assert next(m.value for m in app.metric if m.label == "Repeat rate") == "85.72%"
     assert len(app.get("download_button")) == 1
 
     city_filter = next(widget for widget in app.selectbox if widget.label == "Filter city and store views")

@@ -8,6 +8,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+from src.interface import COLORS, TABS, header, heading, banner, highlights, trend, city_gaps, night_weeks, chart
 from src.scenario_view import render_simulator
 from src.assistant import answer, evidence
 from src.responsible_ai import load_reports, model_evidence, render_review
@@ -24,26 +25,7 @@ from src.dashboard_data import (
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "outputs"
-COLORS = {"navy": "#10243A", "teal": "#087E8B", "mint": "#C9F2E3", "orange": "#F29E4C", "red": "#D85D5D", "blue": "#5B8DEF", "muted": "#64748B"}
-
-st.set_page_config(page_title="Zippto | Night Owl", page_icon="\U0001F319", layout="wide", initial_sidebar_state="collapsed")
-st.markdown("""
-<style>
-    .stMainBlockContainer { padding-top: 4rem; max-width: 1480px; }
-    .hero {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
-      gap:.4rem; background:#10243A; padding:1rem 1.45rem; color:#dcebef; border-radius:14px;}
-    .hero strong {color:white; font-size:1.4rem; letter-spacing:-.4px}
-    .hero span {font-size:.9rem; color:#a8e6df}
-    .note {margin-bottom:1rem; padding:1rem 1.2rem; background:#E1F3F0; border-radius:12px; line-height:1.55;}
-    .note strong {display:block; font-size:1.15rem; margin-bottom:.15rem}
-    div[data-testid="stMetric"] {background:white; border:1px solid #DCE5ED; padding:.8rem 1rem;
-      height:100%; border-radius:12px; font-variant-numeric:tabular-nums;}
-    [data-testid="stMetricValue"] {font-size:clamp(1.25rem,1.8vw,1.85rem)}
-    [data-testid="stMetricValue"] > div, [data-testid="stMetricLabel"] p {white-space:normal; overflow-wrap:anywhere}
-    @media(max-width:700px){.hero {padding:.7rem 1rem} .hero strong {font-size:1.15rem}
-      .hero span {font-size:.8rem} .stMainBlockContainer {padding-top:3.75rem}}
-</style>
-""", unsafe_allow_html=True)
+st.set_page_config(page_title="Zippto | Night Owl", page_icon="🌙", layout="wide")
 
 
 @st.cache_data(show_spinner=False)
@@ -75,25 +57,17 @@ def format_money_columns(frame: pd.DataFrame, columns: list[str], decimals: int 
     return formatted
 
 
-def chart(fig, height: int = 360) -> None:
-    fig.update_layout(height=height, margin=dict(l=10, r=15, t=42 if fig.layout.title.text else 18, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="white", font_color=COLORS["navy"], legend_title_text="")
-    fig.update_layout(template="plotly_white", legend=dict(orientation="h", y=-.26, x=0), title_font_size=15,
-                      hoverlabel=dict(bgcolor="white", font_color=COLORS["navy"]))
-    fig.update_xaxes(automargin=True)
-    fig.update_yaxes(automargin=True, gridcolor="#EDF1F6")
-    st.plotly_chart(fig, width="stretch", theme=None, config={"displayModeBar": False})
-
-
 def load_all() -> dict:
     needed = {
         "finance": "financial_summary.csv", "weekly": "weekly_profitability.csv",
-        "hourly": "hourly_performance.csv", "city": "city_profitability.csv",
+        "hourly": "hourly_performance.csv", "hourly_week": "hourly_weekly_metrics.csv", "city": "city_profitability.csv",
         "city_be": "city_break_even.csv", "store": "store_profitability.csv",
         "store_be": "store_night_break_even.csv", "util": "store_utilisation.csv",
         "retention": "weekly_retention_cohort_matrix.csv", "sensitivity": "financial_sensitivity.csv",
         "balance": "experiment_balance.csv", "novelty": "novelty_sensitivity.csv",
         "city_exp": "experiment_city_heterogeneity.csv", "cuped": "experiment_cuped_sensitivity.csv",
         "reconciliation": "sql_pandas_reconciliation.csv", "cleaning": "cleaning_reconciliation.csv",
+        "pilot": "pilot_kpis.csv", "secondary": "experiment_secondary.csv",
     }
     result = {key: csv(file) for key, file in needed.items()}
     empty_files = [name for name, frame in result.items() if frame.empty]
@@ -134,7 +108,7 @@ except (FileNotFoundError, pd.errors.EmptyDataError, json.JSONDecodeError, Value
 
 dates = pd.to_datetime(D["store_be"]["operating_date"])
 period = f"{dates.min():%d %b} – {dates.max():%d %b %Y}"
-st.markdown(f"<div class='hero'><strong>Zippto &nbsp; / &nbsp; Night Owl</strong><span>{period} &nbsp; · &nbsp; 00:00–04:00 IST</span></div>", unsafe_allow_html=True)
+assistant_panel, exports = header()
 
 finance = D["finance"].set_index("daypart")
 night = finance.loc["night"]
@@ -142,7 +116,7 @@ exp = D["experiment"]
 effect_ci = exp["ci95_customer_bootstrap"]
 var = exp["bootstrap_effects"]["variable_contribution"]
 kpis = dashboard_kpis(D["finance"], D["answers"], exp, D["fixed"])
-with st.sidebar:
+with exports:
     st.markdown("### Aggregate downloads")
     download_name = st.selectbox("Choose an output", list(DOWNLOADS))
     filename, kind = DOWNLOADS[download_name]
@@ -152,48 +126,79 @@ with st.sidebar:
     st.download_button("Download selected output", data=download_data, file_name=filename, mime="application/json" if kind == "json" else "text/csv", width="stretch")
     st.caption("Downloads contain full aggregate summaries and are not changed by page filters. Customer-level exports and the local SQLite database are not available here.")
 
-assistant_panel = st.expander("Ask Night Owl  ·  Explore the numbers", icon=":material/forum:")
-overview, experiment_tab, city_tab, ops_tab, scenarios_tab, quality_tab, ai_tab = st.tabs([
-    "Overview", "Free delivery experiment", "City & store economics", "Operations & retention",
-    "Scenario explorer", "Data quality", "Responsible AI",
-])
+overview, experiment_tab, city_tab, ops_tab, scenarios_tab, quality_tab, ai_tab = st.tabs(TABS, key="sections")
 
 with overview:
-    st.markdown(
-        f"<div class='note'><strong>Continue selectively. Hold off on a broad free-delivery rollout.</strong>"
-        f"Free delivery increased night orders by <b>{kpis['night_order_lift_pct']:.3f}%</b> but reduced combined variable contribution "
-        f"by <b>{money(-kpis['variable_contribution_effect_per_assigned'], 2)}</b> per assigned customer.</div>",
-        unsafe_allow_html=True,
-    )
-    k = st.columns(4)
-    k[0].metric("Night orders", f"{night.orders:,.0f}")
-    k[1].metric("Night order share (since launch)", f"{kpis['night_order_share_pct_since_launch']:.2f}%")
-    k[2].metric("Night contribution", money(kpis["night_contribution"]))
-    k[3].metric("Contribution per night order", money(kpis["night_contribution_per_order"], 2))
-    left, right = st.columns(2)
-    with left, st.container(border=True):
-        st.markdown("#### How close is each city to break-even?")
-        cities = D["city_be"].sort_values("required_volume_improvement_pct", ascending=False)
-        fig = go.Figure(go.Bar(y=cities.city, x=cities.required_volume_improvement_pct, orientation="h",
-            marker_color=[COLORS["teal"] if v == cities.required_volume_improvement_pct.min() else "#7894B2" for v in cities.required_volume_improvement_pct],
-            texttemplate="%{x:.1f}%", textposition="outside", cliponaxis=False,
-            customdata=cities.required_additional_orders, hovertemplate="%{y} · %{customdata:,.0f} more orders<extra></extra>"))
-        fig.update_xaxes(range=[0,max(1,cities.required_volume_improvement_pct.max()*1.32)],ticksuffix="%")
-        fig.update_layout(bargap=.45)
-        chart(fig,245)
-        st.caption("Extra orders needed at current unit economics.")
-    with right, st.container(border=True):
-        st.markdown("#### What drives the average loss per order?")
+    sb = D["store_be"]
+    banner(period, D["city_be"].city.nunique(), sb.store_id.nunique())
+    with st.container(border=True):
+        st.subheader("Explore pilot KPIs")
+        st.caption("28 September – 22 November 2026 · Delivered orders. All filters apply together.")
+        slices = D["pilot"]
+        a, b, c, d = st.columns(4)
+        city = a.selectbox("KPI city", ["All"] + sorted(set(slices.city) - {"All"}))
+        week = b.selectbox("KPI ISO week", ["All"] + sorted(set(slices.week) - {"All"}))
+        band = c.selectbox("Hour band (IST)", ["All", "Night", "Day"],
+                           format_func=lambda x: {"All":"All hours", "Night":"00:00–04:00", "Day":"04:00–24:00"}[x])
+        arm = d.selectbox("Experiment group", ["All", "control", "free_delivery", "Unassigned"],
+                          format_func=lambda x: {"All":"All customers","control":"Control","free_delivery":"Free delivery","Unassigned":"Unassigned"}[x])
+        store_options = sorted(set(slices.loc[slices.city.eq(city), "store_id"]) - {"All"})
+        store = st.selectbox("KPI store drill-down", ["All"] + store_options, disabled=not store_options)
+        selected = slices.loc[slices.city.eq(city) & slices.store_id.eq(store) &
+                              slices.week.eq(week) & slices.band.eq(band) & slices.arm.eq(arm)]
+        if selected.empty:
+            st.info("No published KPI for this selection (empty or fewer than 20 buyers).")
+        else:
+            row = selected.iloc[0]
+            k = st.columns(3) + st.columns(3)
+            k[0].metric("Delivered orders in selection", f"{row.orders:,.0f}")
+            k[1].metric("Gross GMV", money(row.gmv))
+            k[2].metric("AOV", money(row.gmv / row.orders, 2))
+            k[3].metric("Margin per order", money(row.margin / row.orders, 2))
+            k[4].metric("Repeat rate", f"{row.repeaters / row.purchasers:.2%}")
+            k[5].metric("On-time %", f"{row.on_time / row.orders:.2%}")
+        st.caption("Repeat rate = buyers with ≥2 delivered orders divided by distinct buyers in this exact selection. Margin includes allocated night fixed costs. Gross GMV is before refunds. Experiment-group views are descriptive.")
+    st.caption("Network overview · entire pilot")
+    series = night_weeks(D["hourly_week"], D["weekly"])
+    highlights(night, kpis, series, money)
+    with st.container(key="overview-charts"):
+        left, right = st.columns([1.35, 1])
+        with left, st.container(key="trends"):
+            trend(series, money)
+        with right, st.container(key="markets"):
+            city_gaps(D["city_be"])
+    with st.expander("View weekly night figures"):
+        records = series.copy()
+        records["Week starting"] = records.start.dt.strftime("%d %b %Y")
+        records["Night share"] = records.share.map(lambda value: f"{value:.2f}%")
+        records["Contribution"] = records.contribution.map(lambda value: money(value, 2))
+        records["Per order"] = records.unit.map(lambda value: money(value, 2))
+        st.dataframe(records[["Week starting", "orders", "Night share", "Contribution", "Per order"]]
+                     .rename(columns={"orders": "Night orders"}), hide_index=True, width="stretch")
+    left, right = st.columns([1.35, 1])
+    with left, st.container(key="unit"):
+        st.markdown("#### Where the margin goes")
+        st.caption("Average contribution per night delivery")
         unit=night.variable_contribution/night.orders
         fixed=night.fixed_store_cost/night.orders
-        fig=go.Figure(go.Waterfall(x=["Variable CM","Store cost","Net CM"], y=[unit,-fixed,0],
+        fig=go.Figure(go.Waterfall(x=["Before fixed costs","Store cost","Net margin"], y=[unit,-fixed,0],
             measure=["relative","relative","total"],text=[money(v,2) for v in (unit,-fixed,unit-fixed)],
             textposition="outside", increasing_marker_color=COLORS["teal"], decreasing_marker_color=COLORS["red"],
             totals_marker_color=COLORS["navy"],hovertemplate="%{text}<extra></extra>"))
         fig.update_yaxes(tickprefix="₹",range=[min(0,unit-fixed)-20,max(unit,0)+20])
         chart(fig,245)
-        sb=D["store_be"]
-        st.caption(f"{sb.break_even_achieved.sum():,} of {len(sb):,} store-nights covered fixed costs. CM means contribution margin.")
+
+        st.caption(f"{sb.break_even_achieved.sum():,} of {len(sb):,} store-nights covered fixed costs.")
+    with right, st.container(key="decision"):
+        st.markdown("#### Where to invest next")
+        closest = D["city_be"].nsmallest(1, "required_volume_improvement_pct").iloc[0]
+        st.write(f"**Test {closest.city} first.** At current margins, it needs "
+                 f"{closest.required_additional_orders:,.0f} more orders to break even over the pilot period.")
+        st.divider()
+        st.write(f"**Hold off on wider free delivery.** Night orders rose by "
+                 f"{kpis['night_order_lift_pct']:.3f}%, but variable contribution across day and night "
+                 f"fell by {money(-kpis['variable_contribution_effect_per_assigned'], 2)} per assigned customer.")
+        st.caption("See Experiment for the randomized comparison and Scenarios to test cost changes.")
     st.caption(f"Night metrics cover the launch period shown above. Across all 16 weeks, Zippto delivered {kpis['delivered_orders']:,} orders.")
     with st.expander("Compare day and night economics across all 16 weeks"):
         f = D["finance"].copy()
@@ -202,7 +207,7 @@ with overview:
         for key, label in [("net_revenue","Revenue"),("variable_contribution","Variable CM"),("contribution_margin","Total CM"),("margin_per_order","CM per order")]:
             f[label] = f[key].map(lambda x: money(x,2))
         st.dataframe(f[["Daypart","Delivered orders","Revenue","Variable CM","Total CM","CM per order"]], hide_index=True, width="stretch")
-    st.subheader("Weekly contribution")
+    heading("Weekly contribution across all hours", "Select a range to compare the weeks before and after the night launch.")
     w = D["weekly"].copy()
     weeks = sorted(w["week"].astype(str).unique())
     week_bounds = st.select_slider("ISO week range", options=weeks, value=(weeks[0], weeks[-1])) if len(weeks) > 1 else None
@@ -211,14 +216,21 @@ with overview:
     if w.empty:
         st.info("No weekly profitability rows are available for this selection.")
     else:
-        fig = px.line(w, x="week", y="contribution_margin", markers=True, title="Contribution margin by ISO week", labels={"week": "ISO week", "contribution_margin": "Contribution (INR)"})
+        fig = px.line(w, x="week", y="contribution_margin", markers=True, color_discrete_sequence=[COLORS["blue"]], labels={"week": "ISO week", "contribution_margin": "Contribution (INR)"})
         fig.add_hline(y=0, line_dash="dash", line_color=COLORS["red"])
         chart(fig, 320)
     st.caption("Weekly totals include day and night orders. Night fixed store costs follow the enabled store-night calendar.")
 
 with experiment_tab:
-    st.subheader("Customer-randomized free-delivery test")
-    st.caption("Primary comparison is intent-to-treat: all assigned customers remain in each denominator, including zero-order users.")
+    st.subheader("Conversion and basket-value inference")
+    secondary = D["secondary"].copy()
+    secondary["Metric"] = secondary.scope + " · " + secondary.metric.map({"Conversion":"Conversion (%)","AOV":"AOV (INR)"})
+    secondary["95% CI"] = secondary.apply(lambda r: f"[{r.low:+.3f}, {r.high:+.3f}]", axis=1)
+    st.dataframe(secondary[["Metric","control","free_delivery","difference","95% CI","p_value"]]
+                 .rename(columns={"control":"Control","free_delivery":"Free delivery","difference":"Difference","p_value":"Two-sided p"})
+                 .style.format({"Control":"{:.3f}","Free delivery":"{:.3f}","Difference":"{:+.3f}","Two-sided p":"{:.4g}"}), hide_index=True)
+    st.caption("Customer-level normal approximation, 95% intervals. Conversion uses all assigned customers. AOV is the ratio of gross GMV to delivered orders, with customer-clustered ratio linearization including zero-order customers. Conversion differences are percentage points. Secondary outcomes are exploratory, without multiplicity adjustment.")
+    heading("Free delivery experiment", "The offer increased night orders but reduced contribution. The randomized comparison includes every assigned customer, even those who placed no orders.")
     e1, e2, e3, e4 = st.columns(4)
     e1.metric("Night orders per assigned user", f"{exp['groups'][0]['night_orders_per_assigned']:.3f} → {exp['groups'][1]['night_orders_per_assigned']:.3f}")
     e2.metric("Night-order lift", f"{exp['relative_lift']:.3%}")
@@ -252,8 +264,7 @@ with experiment_tab:
         st.dataframe(D["balance"].sort_values("abs_smd", ascending=False), hide_index=True, width="stretch")
 
 with city_tab:
-    st.subheader("City and store economics")
-    st.caption("These are descriptive operating comparisons. Break-even holds observed unit variable contribution constant; it is not a demand forecast.")
+    heading("City and store economics", "Compare delivered orders with the volume needed to cover store costs at current margins.")
     city_options = ["All cities"] + sorted(D["city_be"]["city"].dropna().astype(str).str.strip().unique().tolist())
     selected_city = st.selectbox("Filter city and store views", city_options)
     cities = filter_city(D["city_be"], selected_city).sort_values("night_contribution_margin_per_order")
@@ -300,7 +311,7 @@ with city_tab:
         chart(fig, 300)
 
 with ops_tab:
-    st.subheader("Operating patterns")
+    heading("Operations and retention", "Compare demand and contribution by local hour across all 16 weeks. Night delivery began on 28 September.")
     h = D["hourly"].copy()
     l, r = st.columns(2)
     with l:
@@ -361,7 +372,7 @@ with scenarios_tab:
             st.dataframe(scenario_table, hide_index=True, width="stretch")
 
 with quality_tab:
-    st.subheader("Pipeline and reconciliation checks")
+    heading("Data quality", "Trace the delivered order count and compare the SQL results with independent Pandas calculations.")
     q1, q2, q3 = st.columns(3)
     q1.metric("SQL / Pandas questions", f"{int(D['reconciliation'].validation_status.eq('PASS').sum())} / {len(D['reconciliation'])} pass")
     q2.metric("Delivered orders", f"{int(D['cleaning'].loc[D['cleaning'].stage.eq('delivered_non_test'), 'rows'].iloc[0]):,}")
@@ -372,9 +383,11 @@ with quality_tab:
     st.dataframe(D["reconciliation"], hide_index=True, width="stretch")
     st.markdown("##### Fixed-cost reconciliation")
     st.caption("Fixed costs reconcile." if kpis["fixed_cost_reconciled"] else "Review the fixed-cost difference.")
-    st.json(D["fixed"])
+    with st.expander("View cost reconciliation details"):
+        st.json(D["fixed"])
     st.markdown("##### Assignment integrity")
-    st.json(D["integrity"])
+    with st.expander("View assignment checks"):
+        st.json(D["integrity"])
 
 ai_cards = {}
 with ai_tab:
@@ -386,7 +399,8 @@ with ai_tab:
         st.warning("The repeat-order reports are missing or inconsistent. Regenerate the offline evaluation to view this section.")
 
 with assistant_panel:
-    st.caption("Ask about the launch period across all cities, or name a city. Only scenario questions use the simulator controls.")
+    st.markdown("### Ask Night Owl")
+    st.caption("Ask about the pilot, a city or your current scenario.")
     # Public demos stay offline even if the host has a shared API credential.
     key = os.getenv("OPENAI_API_KEY") if os.getenv("NIGHT_OWL_ENABLE_OPENAI") == "1" else None
     online = False
@@ -401,9 +415,10 @@ with assistant_panel:
     if simulator_context:
         examples.append("Explain my current scenario")
     question = None
-    for column, example in zip(st.columns(len(examples)), examples):
-        if column.button(example, width="stretch"):
-            question = example
+    with st.expander("Suggested questions", expanded=not st.session_state.get("owl_history")):
+        for example in examples:
+            if st.button(example, width="stretch"):
+                question = example
     with st.form("ask_night_owl", clear_on_submit=True):
         typed = st.text_input("Your question", placeholder="How much more volume would cover fixed costs?", max_chars=350)
         ask, clear = st.columns([3, 1])
@@ -432,4 +447,4 @@ with assistant_panel:
             st.caption(mode)
 
 st.divider()
-st.caption("Open the sidebar to download aggregate data. Monetary values are in INR.")
+st.caption("Zippto  ·  Night Owl     /     All amounts in INR. Select Export for the complete aggregate tables.")
