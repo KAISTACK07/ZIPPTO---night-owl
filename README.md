@@ -10,6 +10,18 @@ The Overview includes a pilot KPI explorer with city, store, ISO week, local hou
 
 [Business answers and SQL](reports/business_answers.md) · [Methods](docs/methodology.md) · [Experiment results](outputs/experiment_summary.json) · [Model card](reports/night_repeat/MODEL_CARD.md)
 
+## Final submission report
+
+**[Complete Round 2 report (PDF)](reports/Zippto_Night_Owl_Final_Report.pdf)** — executive report, one-page CFO decision memo and indexed SQL appendix in one document with navigable PDF bookmarks.
+
+- [Executive report (PDF)](reports/Zippto_Night_Owl_Executive_Report.pdf)
+- [CFO decision memo (PDF)](reports/Zippto_Night_Owl_CFO_Memo.pdf)
+- [Indexed SQL evidence (PDF)](reports/Zippto_Night_Owl_SQL_Evidence.pdf) · [Text version and exact queries](reports/sql_evidence.md)
+- [All 12 SQL queries](sql/answers.sql) · [SQL–Pandas reconciliation (12/12 PASS)](outputs/sql_pandas_reconciliation.csv)
+- [SQL index creation](run_pipeline.py#L43) · [AI usage and validation log](docs/ai_usage_log.md)
+
+All financial comparisons in the executive report use the post-launch window unless explicitly labeled otherwise. Daytime contribution per delivered order is ₹97.17 since launch (₹97.33 across all 16 weeks). Reports use the validated analytical snapshot `83faf25`; this documentation commit does not alter the underlying calculations.
+
 ## Run the dashboard from a clean checkout
 
 Use Python 3.12 in a fresh environment. The repository includes the aggregate results. No private datasets, trained models or API keys are needed for the demo.
